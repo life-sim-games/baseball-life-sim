@@ -889,6 +889,11 @@
       if (p.type === "P") return "通算 " + t.g + "登板 " + t.w + "勝" + t.l + "敗 " + t.sv + "セーブ " + t.hld + "ホールド 防御率" + fmtEra(t.era);
       return "通算 " + t.g + "試合 打率" + fmtAvg(t.avg) + " " + t.hr + "本塁打 " + t.rbi + "打点 " + t.sb + "盗塁";
     }
+    function totalsTextShort(p) { // SNS共有文専用の短縮形（画面表示・アーカイブ用の totalsText は変更しない）
+      var t = totalsOf(p.seasons, p.type);
+      if (p.type === "P") return "通算" + t.g + "登板 " + t.w + "勝 防御率" + fmtEra(t.era);
+      return "通算" + t.g + "試合 打率" + fmtAvg(t.avg) + " " + t.hr + "本塁打";
+    }
     function playerCardHtml(p, compact) {
       var html = '<div class="pcard"><div class="head"><span class="nm">' + esc(p.name) + '</span><span class="tm">' + esc(p.team.full) + " / " + esc(p.pos) + " / " + esc(p.hand) + '</span></div><div class="body">';
       html += '<dl class="kv">' +
@@ -2596,6 +2601,60 @@
 
     /* ---------------- SNS share ---------------- */
     var GAME_URL = "https://life-sim-games.github.io/baseball-life-sim/";
+    var X_WEIGHT_LIMIT = 280;
+    // Xの重み付き文字数（全角=2／半角=1／URL=23換算）。実際の数え方より重く出る側に倒した保守的な計算で、超過を確実に防ぐ
+    function xWeightedLength(text) {
+      function plainLen(s) {
+        var n = 0;
+        for (var i = 0; i < s.length; i++) {
+          var c = s.charCodeAt(i);
+          if (c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length) { n += 2; i++; continue; } // サロゲートペア（絵文字等）は1文字で重み2
+          n += c <= 0x7F ? 1 : 2;
+        }
+        return n;
+      }
+      var total = 0, last = 0, m;
+      var re = /https?:\/\/[^\s]+/g;
+      while ((m = re.exec(text)) !== null) { total += plainLen(text.slice(last, m.index)) + 23; last = m.index + m[0].length; }
+      return total + plainLen(text.slice(last));
+    }
+    // 共有文専用のチーム短縮名（アーカイブ表示には使わない）。NPBは既存の短縮名、それ以外は所在地名など先頭要素まで
+    function shareTeamShort(name) {
+      if (!name) return "";
+      var s = teamShortOf(name); // NPB球団なら短縮名（巨人・阪神…）が返る
+      if (s !== name) return s;
+      s = name.replace(/・ベースボール・クラブ$/, "");
+      if (s.indexOf("・") >= 0) {
+        var comps = s.split("・"), out = comps[0];
+        for (var i = 1; out.length < 3 && i < comps.length; i++) out += "・" + comps[i];
+        return out;
+      }
+      return s;
+    }
+    function shareSegmentShort(label) { // 「チーム名（リーグ）」のチーム名部分だけを短縮する
+      var m = /^(.*)（([^（）]*)）$/.exec(label);
+      if (!m) return shareTeamShort(label);
+      return shareTeamShort(m[1]) + "（" + m[2] + "）";
+    }
+    // 共有文専用の「歩んだ道」：最大maxSegs区間（最初＋最後＋在籍シーズン最長の代表1つ）に絞り、残りは「他Nチーム」と表記する
+    function sharePathText(p, maxSegs) {
+      var parts = careerPathParts(p);
+      var labels = parts.map(function (x) { return shareSegmentShort(x.label); });
+      if (labels.length <= maxSegs) return labels.join(" → ");
+      var keep = [0];
+      if (maxSegs >= 2) keep.push(labels.length - 1);
+      var mid = [];
+      for (var i = 1; i < parts.length - 1; i++) mid.push(i);
+      mid.sort(function (a, b) { return parts[b].n - parts[a].n; });
+      while (keep.length < maxSegs && mid.length) keep.push(mid.shift());
+      keep.sort(function (a, b) { return a - b; });
+      var omitted = labels.length - keep.length;
+      return keep.map(function (i) { return labels[i]; }).join(" → ") + "（他" + omitted + "チーム）";
+    }
+    // 第二の人生ラベルの括弧内チーム名は、共有文では短縮名に置換する
+    function shareLifeLabel(label) {
+      return String(label).replace(/（([^（）]*)）/g, function (_, inner) { return "（" + shareTeamShort(inner) + "）"; });
+    }
     function buildShareText(p, rank, life) {
       var years = p.proYears + countPostSeasons();
       var outcome;
@@ -2605,21 +2664,42 @@
       else if (G.phaseHistoryOv) outcome = "海外挑戦の舞台までたどり着いた";
       else if (G.phaseHistoryInd) outcome = "独立リーグで最後まで現役を貫いた";
       else outcome = "NPB復帰はならなかった。それでも最後まで現役を貫いた";
-      var lines = [
-        "『戦力外通告 〜這い上がりの野球人生〜』",
-        p.name + "（" + p.pos + "）が" + p.age + "歳で引退。",
-        outcome,
-        "現役" + years + "年／戦力外" + G.releases + "回／支配下復帰" + G.comebacks + "回",
-        totalsText(p),
-        "歩んだ道：" + careerPathText(p),
-        "ランク【" + rank + "】第二の人生は「" + life.label + "」",
-        GAME_URL,
-        "#戦力外通告"
+      var extra = null;
+      if (G.endType === "hanamichi") extra = "🌸 花道引退 ― 引退セレモニーで、満員の拍手に送られて引退";
+      else if (G.endType === "kankoku") extra = "🌸 球団からの引退勧告を受け入れ、引退試合で花道引退";
+      else if (G.endType === "mlbage") extra = G.mlbReached ? "MLBの舞台で、年齢の限界まで戦い抜いて引退" : "マイナーリーグで、年齢の限界まで戦い抜いて引退";
+      var lifeShort = shareLifeLabel(life.label);
+      function assemble(o) {
+        var lines = [
+          "『戦力外通告 〜這い上がりの野球人生〜』",
+          p.name + "（" + p.pos + "）が" + p.age + "歳で引退。"
+        ];
+        if (o.outcome) lines.push(outcome);
+        if (extra && o.extra) lines.push(extra);
+        lines.push("現役" + years + "年／戦力外" + G.releases + "回／支配下復帰" + G.comebacks + "回");
+        if (o.totals) lines.push(totalsTextShort(p));
+        if (o.pathSegs > 0) lines.push("歩んだ道：" + sharePathText(p, o.pathSegs));
+        lines.push("ランク【" + rank + "】第二の人生は「" + lifeShort + "」");
+        lines.push(GAME_URL);
+        lines.push("#戦力外通告");
+        return lines.join("\n");
+      }
+      // 最終防衛：Xの重み付き280に必ず収まるよう、超過したら段階的に要素を落とす（道の区間数→通算成績→花道行→道→結末文の順）
+      var stages = [
+        { outcome: true, extra: true, totals: true, pathSegs: 3 },
+        { outcome: true, extra: true, totals: true, pathSegs: 2 },
+        { outcome: true, extra: true, totals: true, pathSegs: 1 },
+        { outcome: true, extra: true, totals: false, pathSegs: 1 },
+        { outcome: true, extra: false, totals: false, pathSegs: 1 },
+        { outcome: true, extra: false, totals: false, pathSegs: 0 },
+        { outcome: false, extra: false, totals: false, pathSegs: 0 }
       ];
-      if (G.endType === "hanamichi") lines.splice(3, 0, "🌸 花道引退 ― 引退セレモニーで、満員の拍手に送られて引退");
-      if (G.endType === "kankoku") lines.splice(3, 0, "🌸 球団からの引退勧告を受け入れ、引退試合で花道引退");
-      if (G.endType === "mlbage") lines.splice(3, 0, G.mlbReached ? "MLBの舞台で、年齢の限界まで戦い抜いて引退" : "マイナーリーグで、年齢の限界まで戦い抜いて引退");
-      return lines.join("\n");
+      var text = "";
+      for (var i = 0; i < stages.length; i++) {
+        text = assemble(stages[i]);
+        if (xWeightedLength(text) <= X_WEIGHT_LIMIT) break;
+      }
+      return text;
     }
     function shareResultNative(text) {
       if (navigator.share) {
@@ -2876,15 +2956,19 @@
       for (var i = 0; i < TEAMS.length; i++) if (full.indexOf(TEAMS[i].full) >= 0) return TEAMS[i].short;
       return full;
     }
-    function careerPathText(p) {
+    function careerPathParts(p) { // 「歩んだ道」の区間リスト（label＝表示文字列、n＝その区間のシーズン数）
       var first = p.team.short + "（NPB・" + p.team.league + "）";
-      var parts = [first], last = first;
+      var parts = [{ label: first, n: p.proYears }], last = first;
       p.seasons.forEach(function (s, i) {
         if (i < p.proYears) return;
         var label = seasonTeamLabel(s, p);
-        if (label && label !== last) { parts.push(label); last = label; }
+        if (label && label !== last) { parts.push({ label: label, n: 1 }); last = label; }
+        else if (label) parts[parts.length - 1].n++;
       });
-      return parts.join(" → ");
+      return parts;
+    }
+    function careerPathText(p) { // アーカイブ表示用（全区間・フル表記）。共有文では sharePathText を使う
+      return careerPathParts(p).map(function (x) { return x.label; }).join(" → ");
     }
     function buildHistoryRecord(p, rank, life) {
       var t = totalsOf(p.seasons, p.type);
