@@ -306,9 +306,11 @@
     ];
     var IND_LEAGUES = [
       { name: "四国アイランドリーグplus", teams: ["愛媛マンダリンパイレーツ", "香川オリーブガイナーズ", "徳島インディゴソックス", "高知ファイティングドッグス"] },
-      { name: "ルートインBCリーグ", teams: ["新潟アルビレックス・ベースボール・クラブ", "信濃グランセローズ", "群馬ダイヤモンドペガサス", "埼玉武蔵ヒートベアーズ", "茨城アストロプラネッツ", "栃木ゴールデンブレーブス", "神奈川フューチャードリームス", "富山GRNサンダーバーズ", "石川ミリオンスターズ", "福井ネクサスエレファンツ"] },
+      { name: "ルートインBCリーグ", teams: ["新潟アルビレックス・ベースボール・クラブ", "信濃グランセローズ", "群馬ダイヤモンドペガサス", "埼玉武蔵ヒートベアーズ", "茨城アストロプラネッツ", "栃木ゴールデンブレーブス", "神奈川フューチャードリームス", "福井ネクサスエレファンツ", "福島レッドホープス", "山梨ファイアーウィンズ"] },
       { name: "九州アジアリーグ", teams: ["火の国サラマンダーズ", "大分B-リングス", "北九州下関フェニックス", "宮崎サンシャインズ"] },
-      { name: "日本海リーグ", teams: ["富山サンダーバーズ", "石川ミリオンスターズ", "福井ユナイテッド", "滋賀ハイジャンプス"] }
+      { name: "日本海リーグ", teams: ["富山サンダーバーズ", "石川ミリオンスターズ", "福井ユナイテッド", "滋賀ハイジャンプス"] },
+      { name: "関西独立リーグ", teams: ["兵庫ブレイバーズ", "大阪ゼロロクブルズ", "堺シュライクス", "和歌山ウェイブス"] },
+      { name: "北海道フロンティアリーグ", teams: ["石狩レッドフェニックス", "美唄ブラックダイヤモンズ", "士別サムライブレイズ"] }
     ];
     var FARM_TEAMS = ["オイシックス新潟アルビレックスBC", "くふうハヤテベンチャーズ静岡"];
     // pay: 外国人選手としての想定年俸レンジ（万円）。各リーグの外国人選手の実勢水準に合わせたもの：
@@ -323,6 +325,8 @@
         level: "中〜高 ― 元MLB級の選手も在籍する実力派リーグ", slot: "選手の入れ替えが頻繁。短期間で結果を求められる", npb: "中 ― MLB／NPB両方のスカウトが見る「踏み台」として機能", perfMod: -2, cutBase: 0.26, backMul: 1.25, req: 56 },
       { country: "アメリカ", league: "米独立リーグ（アトランティックリーグ）", teams: ["ロングアイランド・ダックス", "ランカスター・ストーマーズ", "サザンメリーランド・ブルークラブス", "ヨーク・レボリューション"], pay: [180, 420],
         level: "独立リーグ ― マイナーリーグ未満だが、野球の本場の空気", slot: "契約は短期が基本。結果次第でマイナー契約を拾う選手も", npb: "遠い ― ただしMLB挑戦への入口にはなる", perfMod: 1, cutBase: 0.16, backMul: 0.5, req: 46 },
+      { country: "アメリカ", league: "米独立リーグ（フロンティアリーグ）", teams: ["ワシントン・ワイルドシングス", "エバンズビル・オッターズ", "フローレンス・ヨールズ", "ゲートウェイ・グリズリーズ", "ジョリエット・スラマーズ", "レイクエリー・クラッシャーズ"], pay: [150, 380],
+        level: "独立リーグ ― アトランティックリーグと並ぶ米独立の有力リーグ。マイナーリーグ未満だが、野球の本場の空気", slot: "契約は短期が基本。結果次第でマイナー契約を拾う選手も", npb: "遠い ― ただしMLB挑戦への入口にはなる", perfMod: 1, cutBase: 0.15, backMul: 0.5, req: 44 },
       { country: "オーストラリア", league: "ABL（オーストラリアン・ベースボールリーグ）", teams: ["シドニー・ブルーソックス", "メルボルン・エイシズ", "ブリスベン・バンディッツ", "パース・ヒート", "アデレード・ジャイアンツ", "キャンベラ・キャバルリー"], pay: [60, 220],
         level: "中〜低 ― 南半球の冬季リーグ（11〜1月頃）で、シーズンは短い。NPBのオフに腕試しで参加する選手もいる", slot: "外国人枠は比較的緩やか。短期契約が基本で、シーズン終了後はそのまま帰国する選手が多い", npb: "やや遠い ― シーズンが短く、評価材料として見られにくい", perfMod: 3, cutBase: 0.15, backMul: 0.6, req: 42 },
       { country: "イタリア", league: "イタリア・セリエA", teams: ["フォルティトゥード・ボローニャ", "パルマ", "リミニ", "サン・マリノ", "ネットゥーノ", "グロッセート"], pay: [150, 420],
@@ -334,7 +338,19 @@
       { country: "ラオス", league: "ラオス・ベースボールリーグ", teams: ["ビエンチャン・ドラゴンズ", "ルアンパバーン・レンジャーズ", "パークセー・リバーズ"], pay: [30, 120],
         level: "黎明期 ― 競技が根付いて間もない発展途上のリーグで、レベルは低い。その分レギュラーで出続けられ、成績は残しやすい。ただし給料は生活費＋小遣い程度にとどまる", slot: "外国人枠という概念自体が緩く、経験者として歓迎される", npb: "ほぼ届かない ― NPBスカウトの目はほとんど届かず、復帰の足がかりにはなりにくい", perfMod: 9, cutBase: 0.08, backMul: 0.35, req: 15 },
       { country: "タイ", league: "タイ・ベースボールリーグ", teams: ["バンコク・シティ", "チェンマイ・スターズ", "ナコンラチャシマー・キャッツ"], pay: [50, 200],
-        level: "発展途上 ― 東南アジアの新興リーグ。レベルはまだ低く、数字は残しやすい", slot: "外国人枠は緩やかで、指導役も兼ねたベテランが求められることもある", npb: "遠い ― スカウトの視察は少なく、復帰には圧倒的なアピールが必要", perfMod: 7, cutBase: 0.10, backMul: 0.45, req: 22 }
+        level: "発展途上 ― 東南アジアの新興リーグ。レベルはまだ低く、数字は残しやすい", slot: "外国人枠は緩やかで、指導役も兼ねたベテランが求められることもある", npb: "遠い ― スカウトの視察は少なく、復帰には圧倒的なアピールが必要", perfMod: 7, cutBase: 0.10, backMul: 0.45, req: 22 },
+      { country: "フィリピン", league: "フィリピン・ベースボールリーグ", teams: ["マニラ・シャークス", "バタンガス・ブルズ", "セブ・ドルフィンズ", "ドゥマゲテ・ユニバイカーズ"], pay: [25, 100],
+        level: "発展途上 ― 野球の歴史は古い国だが、プロリーグとしては新興。レベルは低く、数字は残しやすい", slot: "外国人枠は緩やかで、経験者として歓迎される", npb: "ほぼ届かない ― NPBスカウトの目はほとんど届かず、復帰の足がかりにはなりにくい", perfMod: 8, cutBase: 0.09, backMul: 0.35, req: 17 },
+      { country: "ベトナム", league: "ベトナム・ベースボールリーグ", teams: ["ハノイ・キャピタルズ", "サイゴン・ストーム", "ダナン・ウェーブス"], pay: [25, 90],
+        level: "黎明期 ― リーグ発足から間もない発展途上のリーグで、レベルは低い。その分レギュラーで出続けられ、成績は残しやすい。ただし給料は生活費＋小遣い程度にとどまる", slot: "外国人枠という概念自体が緩く、経験者として歓迎される", npb: "ほぼ届かない ― NPBスカウトの目はほとんど届かず、復帰の足がかりにはなりにくい", perfMod: 8, cutBase: 0.09, backMul: 0.35, req: 16 },
+      // ウィンターリーグ（winter: true）：オフシーズン（11〜1月頃）の短期参戦枠。通常の海外挑戦とは別扱いで、
+      // シーズンは消費せず、短期の結果だけが問われる。活躍すればNPB復帰やマイナー契約の目に留まる
+      { country: "ドミニカ共和国", league: "LIDOM（ドミニカ・ウィンターリーグ）", teams: ["アギラス・シバエーニャス", "ティグレス・デル・リセイ", "レオネス・デル・エスコヒード", "ヒガンテス・デル・シバオ", "エストレージャス・オリエンタレス", "トロス・デル・エステ"], pay: [350, 900],
+        level: "高 ― 元MLB選手やマイナー上位級が集まる、世界最高峰のウィンターリーグ。熱狂的な観客の前で短期決戦の結果を求められる", slot: "短期契約が基本。結果が出なければ数週間で入れ替えもある", npb: "近い ― MLB／NPB両方のスカウトが常駐し、活躍は即座に目に留まる", perfMod: -4, cutBase: 0.30, backMul: 1.3, req: 58, winter: true },
+      { country: "プエルトリコ", league: "LBPRC（プエルトリコ・ウィンターリーグ）", teams: ["クリオーヨス・デ・カグアス", "インディオス・デ・マヤグエス", "カンヘヘーロス・デ・サントゥルセ", "ヒガンテス・デ・カロリーナ", "レオネス・デ・ポンセ", "RA12"], pay: [250, 700],
+        level: "高 ― MLBの若手有望株やベテランが集まる伝統のウィンターリーグ。短期で結果を求められる", slot: "短期契約が基本。外国人枠は球団ごとに数人", npb: "やや近い ― 米球界のスカウト網が届き、活躍すればマイナー契約やNPB復帰の目に留まる", perfMod: -3, cutBase: 0.28, backMul: 1.2, req: 55, winter: true },
+      { country: "メキシコ（冬季）", league: "LMP（メキシコ太平洋リーグ）", teams: ["ナランヘーロス・デ・エルモシージョ", "トマテーロス・デ・クリアカン", "アギラス・デ・メヒカリ", "チャロス・デ・ハリスコ", "ベナドス・デ・マサトラン", "ヤキス・デ・オブレゴン"], pay: [300, 850],
+        level: "中〜高 ― 夏のLMBとは別枠の冬季リーグ。元MLB級も在籍し、カリビアンシリーズ出場を懸けた熱い戦いになる", slot: "短期契約が基本。選手の入れ替えは頻繁", npb: "中 ― MLB／NPB両方のスカウトが見る「踏み台」として機能", perfMod: -3, cutBase: 0.27, backMul: 1.15, req: 54, winter: true }
     ];
     var MLB_TEAMS = ["ニューヨーク・ヤンキース", "ロサンゼルス・ドジャース", "ボストン・レッドソックス", "シカゴ・カブス", "ニューヨーク・メッツ", "サンディエゴ・パドレス", "ロサンゼルス・エンゼルス", "シアトル・マリナーズ", "テキサス・レンジャーズ", "ヒューストン・アストロズ"];
     function mlbEligible() {
@@ -342,7 +358,7 @@
       var p = G.p;
       return p.ability >= 58 && p.record >= 60;
     }
-    var CORP_TEAMS = ["トヨタ自動車", "JR東日本", "日本通運", "ENEOS", "Honda", "三菱重工East", "日本生命", "大阪ガス"];
+    var CORP_TEAMS = ["トヨタ自動車", "JR東日本", "日本通運", "ENEOS", "Honda", "三菱重工East", "日本生命", "大阪ガス", "パナソニック", "NTT東日本", "NTT西日本", "東京ガス", "東芝", "日立製作所", "セガサミー", "ヤマハ", "JFE東日本", "西部ガス", "三菱自動車岡崎", "王子", "日本新薬"];
     var SURNAMES = ["佐藤","鈴木","高橋","田中","伊藤","渡辺","山本","中村","小林","加藤","吉田","山田","佐々木","山口","松本","井上","木村","林","斎藤","清水","山崎","森","阿部","池田","橋本","山下","石川","前田","藤田","後藤","岡田","長谷川","村上","近藤","石井","坂本","遠藤","青木","藤井","福田","西村","太田","三浦","藤原","松田","岡本","原田","中野","金子","藤本","武田","柴田","酒井","宮崎","横山","高木","安藤","島田","工藤","大野","宮本","内田","小野","丸山","田村","中山","菅原","増田","小島","平野","杉山","千葉","久保","松井","岩崎","桜井","野口","松尾","佐野","木下","野村","新井"];
     var GIVEN = ["翔太","大輔","健太","直樹","拓也","智也","裕樹","和也","達也","亮太","慎太郎","貴弘","裕介","翔","蓮","一真","颯太","悠真","健介","雅也","竜也","淳","誠","浩二","啓太","隆太","悠斗","陽介","博之","大樹","光","聡","剛","修平","佑介","和馬","勇人","俊介","智哉","脩平","圭","大成","陸","晴哉","悠人","湧太","隼人","匠","稜太"];
     var HIGHSCHOOLS = ["大阪桐蔭高","横浜高","智辯和歌山高","花咲徳栄高","仙台育英高","東海大相模高","履正社高","明徳義塾高","作新学院高","広陵高","天理高","敦賀気比高","青森山田高","聖光学院高","創志学園高","健大高崎高","常総学院高","日大三高","早稲田実業","慶應義塾高"];
@@ -493,7 +509,18 @@
       if (hadInjuryYear) reasons.push("度重なる故障――離脱が多く、来季の稼働に見通しが立たないと判断された");
       if (p.salary >= 2500) reasons.push("年俸と成績のバランス――コスト削減の対象になった");
       if (p.salary >= 1500) reasons.push("契約条件の折り合い――来季の年俸を巡る交渉がまとまらなかった");
-      reasons.push("球団の編成方針の転換――世代交代を進める球団の事情で、来季の構想から外れた");
+      if (p.age >= 28 || p.proYears >= 10) reasons.push("球団の編成方針の転換――世代交代を進める球団の事情で、来季の構想から外れた");
+      if (p.age < 28) reasons.push("同世代の台頭――同学年や下の世代の選手に追い越され、序列が下がった");
+      if (p.age < 30 && p.proYears >= 3) reasons.push("成長スピードの不一致――入団時の期待ほど伸びきれず、育成の見切りをつけられた");
+      if (p.age >= 30) reasons.push("再建方針の本格化――チームの立て直しを急ぐ球団がベテラン整理に踏み切り、長年の功労者も例外ではなかった");
+      if (p.proYears >= 5) reasons.push("ドラフト戦略の転換――来季のドラフトで同じポジションの即戦力を指名する方針となり、先に枠を空けられた");
+      var totalGames = p.seasons.reduce(function (a, s) { return a + (s.g || 0); }, 0);
+      if (totalGames >= 200) reasons.push("出場機会を巡るすれ違い――一軍での出場機会を求める本人と、球団の起用方針が最後まで折り合わなかった");
+      if (p.proYears >= 4) reasons.push(p.type === "P"
+        ? "コンバートの失敗――先発とリリーフを行き来する新しい役割への適応に時間がかかり、評価を落とした"
+        : "コンバートの失敗――新しい守備位置への適応に時間がかかり、評価を落とした");
+      if (hadInjuryYear && injuryIdx >= years - 2) reasons.push("故障明けへの慎重姿勢――復帰は果たしたものの、球団が来季のフル稼働に確信を持てなかった");
+      if (lastLv <= 60) reasons.push("外国人補強の余波――大型補強のあおりで、日本人選手に残された枠そのものが削られた");
       reasons.push("首脳陣の交代――新監督の野球観に合わず、構想外になった");
       reasons.push("新戦力の加入――同じポジションに外国人選手（またはFA選手）が加入し、居場所がなくなった");
       reasons.push("トレード交渉の不成立――他球団へのトレードがまとまらず、そのまま自由契約になった");
@@ -597,6 +624,178 @@
     function fmtAvg(a) { return a >= 1 ? a.toFixed(3) : ("." + String(Math.round(a * 1000)).padStart(3, "0")); }
     function fmtEra(e) { return e.toFixed(2); }
 
+    /* ---------------- 通算記録・節目・名球会 ----------------
+       通算は p.seasons（全シーズン記録）から毎回再構成する。これにより
+       所属先（NPB／MLB／マイナー／海外／独立／社会人／育成／ファーム）を
+       またいでも積み上がり、旧セーブでも記録さえ残っていれば途中から
+       正しく数え直せる。
+       - 「全所属通算」：全シーズンの合計。節目ニュースの対象はこちら。
+       - 「日米通算」：NPB（一軍・支配下）＋MLB（メジャー）のみ。
+         マイナー・育成・ファーム・海外・独立・社会人の数字は含めない。
+         名球会の判定はこちらを使う（現実の基準に準拠）。 */
+    function isMeikyukaiEligibleSeason(s) {
+      if (!s) return false;
+      if (s.env === "NPB" || s.env === "npb") return true;
+      if (s.env === "mlb" && s.league === "MLB") return true;
+      return false;
+    }
+    function careerTotalsAll(p) { return totalsOf(p.seasons || [], p.type); }
+    function careerTotalsEligible(p) {
+      return totalsOf((p.seasons || []).filter(isMeikyukaiEligibleSeason), p.type);
+    }
+    function totalsDetailText(t, type) {
+      if (type === "P") return t.g + "登板 " + t.w + "勝" + t.l + "敗 " + t.sv + "セーブ " + t.hld + "ホールド 防御率" + fmtEra(t.era);
+      return t.g + "試合 " + t.h + "安打 打率" + fmtAvg(t.avg) + " " + t.hr + "本塁打 " + t.rbi + "打点 " + t.sb + "盗塁";
+    }
+    function milestoneDefsFor(type) {
+      if (type === "P") return [
+        { stat: "w", threshold: 50, label: "通算50勝" },
+        { stat: "w", threshold: 100, label: "通算100勝" },
+        { stat: "w", threshold: 150, label: "通算150勝" },
+        { stat: "w", threshold: 200, label: "通算200勝" },
+        { stat: "sv", threshold: 50, label: "通算50セーブ" },
+        { stat: "sv", threshold: 100, label: "通算100セーブ" },
+        { stat: "sv", threshold: 200, label: "通算200セーブ" },
+        { stat: "sv", threshold: 250, label: "通算250セーブ" },
+        { stat: "sv", threshold: 300, label: "通算300セーブ" },
+        { stat: "hld", threshold: 100, label: "通算100ホールド" },
+        { stat: "hld", threshold: 200, label: "通算200ホールド" },
+        { stat: "g", threshold: 300, label: "通算300登板" },
+        { stat: "g", threshold: 500, label: "通算500登板" },
+        { stat: "g", threshold: 800, label: "通算800登板" },
+        { stat: "g", threshold: 1000, label: "通算1000登板" }
+      ];
+      return [
+        { stat: "h", threshold: 500, label: "通算500安打" },
+        { stat: "h", threshold: 1000, label: "通算1000安打" },
+        { stat: "h", threshold: 1500, label: "通算1500安打" },
+        { stat: "h", threshold: 2000, label: "通算2000安打" },
+        { stat: "hr", threshold: 100, label: "通算100本塁打" },
+        { stat: "hr", threshold: 200, label: "通算200本塁打" },
+        { stat: "hr", threshold: 300, label: "通算300本塁打" },
+        { stat: "hr", threshold: 400, label: "通算400本塁打" },
+        { stat: "rbi", threshold: 500, label: "通算500打点" },
+        { stat: "rbi", threshold: 1000, label: "通算1000打点" },
+        { stat: "rbi", threshold: 1500, label: "通算1500打点" },
+        { stat: "g", threshold: 500, label: "通算500試合出場" },
+        { stat: "g", threshold: 1000, label: "通算1000試合出場" },
+        { stat: "g", threshold: 1500, label: "通算1500試合出場" },
+        { stat: "g", threshold: 2000, label: "通算2000試合出場" }
+      ];
+    }
+    function milestoneKey(d) { return d.stat + "_" + d.threshold; }
+    function refreshMeikyukaiStatus() {
+      if (!G || !G.p) return false;
+      var e = careerTotalsEligible(G.p), ok = false, via = "";
+      if (G.p.type === "F") { ok = e.h >= 2000; via = "日米通算" + e.h + "安打"; }
+      else if (e.w >= 200) { ok = true; via = "日米通算" + e.w + "勝"; }
+      else if (e.sv >= 250) { ok = true; via = "日米通算" + e.sv + "セーブ"; }
+      var was = !!G.meikyukai;
+      if (ok) {
+        G.meikyukaiVia = via;
+        if (!was) { G.meikyukai = true; if (!G.meikyukaiYear) G.meikyukaiYear = G.year; return true; }
+      }
+      return false;
+    }
+    function ensureCareerState() {
+      if (!G || !G.p) return;
+      if (!G.reportedMilestones || typeof G.reportedMilestones !== "object" || Array.isArray(G.reportedMilestones)) {
+        // 旧セーブ／開始時点：現在の通算ですでに超えている節目は報告済みとして
+        // 再構成する（過去分をまとめて報じ直したり、二重に報じたりしないため）
+        var cur = careerTotalsAll(G.p), map = {};
+        milestoneDefsFor(G.p.type).forEach(function (d) { if ((cur[d.stat] || 0) >= d.threshold) map[milestoneKey(d)] = true; });
+        G.reportedMilestones = map;
+      }
+      if (typeof G.meikyukai !== "boolean") G.meikyukai = false;
+      if (typeof G.meikyukaiAnnounced !== "boolean") G.meikyukaiAnnounced = false;
+      if (G.meikyukaiYear === undefined) G.meikyukaiYear = null;
+      if (!Array.isArray(G.milestoneLog)) G.milestoneLog = [];
+      refreshMeikyukaiStatus();
+    }
+    function collectMilestoneNews(before, after) {
+      // before→after で新たに跨いだ節目だけを返す。報告済みフラグで二重報道を防ぐ
+      if (!G || !G.p) return [];
+      ensureCareerState();
+      var news = [];
+      milestoneDefsFor(G.p.type).forEach(function (d) {
+        var k = milestoneKey(d);
+        if (G.reportedMilestones[k]) return;
+        if ((before[d.stat] || 0) < d.threshold && (after[d.stat] || 0) >= d.threshold) {
+          G.reportedMilestones[k] = true;
+          G.milestoneLog.push(G.year + "年 " + d.label + "達成");
+          if (Array.isArray(G.milestones)) G.milestones.push(G.year + "年 " + d.label + "達成");
+          news.push(d);
+        } else if ((after[d.stat] || 0) >= d.threshold) {
+          G.reportedMilestones[k] = true; // すでに超えていた分は静かに報告済みにする
+        }
+      });
+      return news;
+    }
+    function nextMilestoneText(p) {
+      var all = careerTotalsAll(p), parts = [], seen = {};
+      var suffix = { h: "本", hr: "本", rbi: "打点", w: "勝", sv: "セーブ", hld: "ホールド" };
+      milestoneDefsFor(p.type).forEach(function (d) {
+        if (seen[d.stat]) return;
+        if ((all[d.stat] || 0) < d.threshold) {
+          seen[d.stat] = true;
+          var rest = d.threshold - (all[d.stat] || 0);
+          var suf = d.stat === "g" ? (p.type === "P" ? "登板" : "試合") : (suffix[d.stat] || "");
+          parts.push(d.label + "まであと" + rest + suf);
+        }
+      });
+      return parts.length ? parts.slice(0, 3).join("／") : "主な節目は到達済み";
+    }
+    function meikyukaiStatusText(p) {
+      var e = careerTotalsEligible(p);
+      if (G && G.meikyukai) return "🏆 名球会会員（" + esc(G.meikyukaiVia || "") + (G.meikyukaiYear ? "／" + G.meikyukaiYear + "年入会" : "") + "）";
+      if (p.type === "F") return "名球会まで：日米通算2000安打まであと" + Math.max(0, 2000 - e.h) + "本（現在" + e.h + "安打）";
+      return "名球会まで：日米通算200勝まであと" + Math.max(0, 200 - e.w) + "勝（現在" + e.w + "勝）／250セーブまであと" + Math.max(0, 250 - e.sv) + "セーブ（現在" + e.sv + "セーブ）";
+    }
+    function careerTotalsHtml(p) {
+      var all = careerTotalsAll(p), el = careerTotalsEligible(p);
+      var html = '<div class="titles-box" style="border-color:var(--ink)"><div class="lb" style="color:var(--ink)">通算記録（全所属）</div>' +
+        '<div class="tt">' + esc(totalsDetailText(all, p.type)) + '</div>' +
+        '<div class="small" style="margin-top:4px">日米通算（NPB＋MLB・名球会対象）：' + esc(totalsDetailText(el, p.type)) + '</div>' +
+        '<div class="small">全所属通算はNPB／MLB／マイナー／海外／独立／社会人／育成など、すべての所属先の合計です。名球会の判定には日米通算のみを使います。</div>' +
+        '<div class="small" style="margin-top:4px;font-weight:700">' + meikyukaiStatusText(p) + '</div>' +
+        '<div class="small">次の節目：' + esc(nextMilestoneText(p)) + '</div></div>';
+      return html;
+    }
+    function drainRecordNews(done) {
+      var q = G && G._pendingRecordNews;
+      if (!q || !q.length) { if (done) done(); return; }
+      var item = q.shift();
+      var p = G.p;
+      if (item.kind === "meikyukai") {
+        G.meikyukaiAnnounced = true;
+        newspaper({
+          date: dateStr(), good: true,
+          headline: p.surname + "、名球会入り！！",
+          subhead: (G.meikyukaiVia || "") + " ― 戦力外から這い上がった男が、野球史に名を刻んだ",
+          body: [
+            p.name + "選手（" + p.age + "）が、" + (G.meikyukaiVia || "") + "を達成し、名球会への入会資格を満たしたことが分かった。名球会の入会条件は、野手は日米通算2000安打、投手は日米通算200勝または250セーブ。マイナーや海外、独立リーグでの数字は含まれない、球界最高峰の到達点だ。",
+            "かつて戦力外通告を受け、グラウンドを去る寸前まで追い込まれた選手が、この場所にたどり着いた例はほとんどない。所属先を転々としながらも積み上げ続けた数字が、ついに歴史になった。",
+            "入会セレモニーでは、名球会のブレザーが授与される予定だ。引退後の進路でも、名球会会員としての箔は大きな意味を持つことになる。"
+          ],
+          comment: "戦力外になったあの日は、想像もできなかった場所です。諦めなくてよかった"
+        }, function () { drainRecordNews(done); });
+        return;
+      }
+      var labels = item.defs.map(function (d) { return d.label; }).join("、");
+      var all = careerTotalsAll(p);
+      newspaper({
+        date: dateStr(), good: true,
+        headline: p.surname + "、" + item.defs[0].label + "達成！",
+        subhead: labels + " ― 所属先をまたいで積み上げた通算記録",
+        body: [
+          p.name + "選手（" + p.age + "）が、今季の成績で" + labels + "に到達した。",
+          "現在の全所属通算は" + totalsDetailText(all, p.type) + "。所属先が変わっても、数字は消えない。這い上がりのキャリアそのものが、この通算記録に刻まれている。",
+          "なお名球会の判定に使う日米通算（NPB＋MLB）は" + totalsDetailText(careerTotalsEligible(p), p.type) + "で、" + (G.meikyukai ? "すでに名球会入りの条件を満たしている。" : "名球会入りには、こちらの数字が条件になる。")
+        ],
+        comment: "一本一本、一つ一つの積み重ねです。まだ通過点だと思っています"
+      }, function () { drainRecordNews(done); });
+    }
+
     /* ---------------- game state ---------------- */
     function newGameState() {
       var p = genPlayer();
@@ -621,11 +820,19 @@
         retireOfferDeclinedTeams: {}, // 球団別「引退勧告を断った」記録（同じ球団からは二度と勧告は来ない）
         retireOfferLog: [], // 引退勧告の履歴 {team, year, result: "accepted"|"declined"}（記録・アーカイブ用）
         envPerfMod: 0, offerScoutMul: 1,
+        faAnnounced: p.seasons.filter(function (s) { return s.env === "NPB" || s.env === "npb"; }).length >= 8,
+        faContractYearsLeft: 0, faOffers: null,
+        pendingRetireReason: null, secondLifeChoice: null, secondLifeRankBonus: null,
         corpAttention: 1, corpCutAdd: 0,
         mlbLevel: null, mlbReached: false, mlbRoute: false, mlbRetireKind: null, endType: null,
+        winterYear: 0, winterResult: null, // ウィンターリーグ短期参戦：実施した年と、結果画面の復元用データ
+        reportedMilestones: {}, milestoneLog: [], // 節目の報告済みフラグ（key→true）と達成履歴。二重報道防止
+        meikyukai: false, meikyukaiYear: null, meikyukaiVia: "", meikyukaiAnnounced: false, // 名球会（日米通算で判定）
+        _pendingRecordNews: [],
         log: []
       };
       G.lastPerf = 0;
+      ensureCareerState(); // 開始時点の通算ですでに超えている節目は報告済みにし、名球会資格も確定させる
     }
     // 衰えの段階カーブ：1年あたりの衰え幅。34〜36歳の標準（1.1）を基準に、
     // 30〜33歳はゆるやか（0.7）、37〜39歳はきつめ（約1.6倍）、40歳以降はさらにきつく（約2.2倍）
@@ -778,6 +985,233 @@
       return clamp(f, 0.25, 1);
     }
 
+    /* ---------------- FA権（フリーエージェント） ----------------
+       現実の国内FAは一軍登録の累積で権利を得る（高校卒8年が目安）。
+       このゲームではキャリア長に合わせ、「一軍（NPB支配下）でプレーした
+       シーズン数の累積が8」に達した時点で取得とする。育成・独立・海外・
+       社会人のシーズンは一軍登録ではないため数えない。
+       取得後は、NPB支配下でシーズンを生き残るたびにオフの岐路として
+       「FA宣言／残留」を必ず提示する。宣言した場合は実績と能力の
+       積み上げ（直近の成績・通算の実績・年齢）と各球団の同ポジションの
+       層の厚さからオファーが決まる（運だけにはしない）。 */
+    var FA_REQUIRED_SEASONS = 8;
+    function faSeasonsCountFor(p) {
+      if (!p || !p.seasons) return 0;
+      return p.seasons.filter(function (s) { return s.env === "NPB" || s.env === "npb"; }).length;
+    }
+    function faSeasonsCount() { return G && G.p ? faSeasonsCountFor(G.p) : 0; }
+    function faHasRight() { return faSeasonsCount() >= FA_REQUIRED_SEASONS; }
+    function faTeamDepth(teamFull, pos) {
+      // 球団×ポジションの「層の厚さ」（25=手薄〜90=分厚い）。同じ組み合わせでは常に同じ値になるよう決定的に算出する
+      var s = String(teamFull) + "|" + String(pos), h = 7;
+      for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973;
+      return 25 + (h % 66);
+    }
+    function faOppLabel(depth) {
+      if (depth <= 35) return "レギュラー確約級 ― 同ポジションは手薄で、即戦力として迎えられる見込み";
+      if (depth <= 55) return "レギュラー争い ― 同ポジションの層は中程度。勝てば定位置が見える";
+      if (depth <= 75) return "層はやや厚い ― 控えスタートの可能性もあり、出場機会は競争次第";
+      return "層が厚い ― 同ポジションに主力が揃い、出場機会の確保は厳しい";
+    }
+    function faContractYears(score, age) {
+      if (age >= 36) return score >= 72 ? 2 : 1;
+      if (age >= 33) return score >= 68 ? ri(2, 3) : ri(1, 2);
+      if (age >= 30) return score >= 62 ? ri(2, 4) : ri(1, 3);
+      return score >= 62 ? ri(3, 4) : ri(2, 3);
+    }
+    function generateFaOffers() {
+      // オファーの有無と条件は、直近シーズンの成績（lastPerf）・能力・通算の実績・年齢で決める
+      var p = G.p;
+      var perf = typeof G.lastPerf === "number" ? G.lastPerf : 55;
+      var score = clamp(p.ability * 0.40 + p.record * 0.35 + perf * 0.25, 0, 100);
+      var line = lastLineOf(p);
+      var currentFull = G.teamName;
+      var external = [];
+      TEAMS.forEach(function (t) {
+        if (t.full === currentFull) return;
+        var depth = faTeamDepth(t.full, p.pos);
+        var need = 100 - depth; // 層が薄い球団ほど、そのポジションを欲しがる
+        var interestP = clamp(0.07 + (score - 45) * 0.011 + (need - 50) * 0.0032 - Math.max(0, p.age - 33) * 0.012, 0.02, 0.68);
+        if (!chance(interestP)) return;
+        var sal = Math.round(clamp(npbTargetSalary(perf, line, t.full) * rnd(0.85, 1.28) * (1 + need * 0.0012), 440, 68000) / 10) * 10;
+        external.push({ teamFull: t.full, teamShort: t.short, salary: sal, years: faContractYears(score, p.age), depth: depth, opp: faOppLabel(depth), isRetention: false });
+      });
+      // 条件の良い順に最大4球団まで（慰留と合わせて最大5件に収める）
+      external.sort(function (a, b) { return (b.salary * b.years) - (a.salary * a.years); });
+      external = external.slice(0, 4);
+      var offers = external.slice();
+      // 元の球団からの慰留オファー：実績があるほど残そうとする
+      var tenure = teamTenureYears(currentFull);
+      var retentionP = clamp(0.50 + (score - 55) * 0.010 + (tenure >= 3 ? 0.16 : 0) + ((p.titles || []).length >= 1 ? 0.08 : 0), 0.15, 0.92);
+      if (currentFull && chance(retentionP)) {
+        var curTeamObj = TEAMS.filter(function (t) { return t.full === currentFull; })[0];
+        var rSal = Math.round(clamp(npbTargetSalary(perf, line, currentFull) * rnd(0.95, 1.18), 440, 68000) / 10) * 10;
+        var rDepth = faTeamDepth(currentFull, p.pos);
+        offers.unshift({ teamFull: currentFull, teamShort: curTeamObj ? curTeamObj.short : teamShortOf(currentFull), salary: rSal, years: faContractYears(score, p.age), depth: rDepth, opp: faOppLabel(rDepth), isRetention: true });
+      }
+      return offers;
+    }
+    function showFaDecision() {
+      if (!faHasRight()) { return; }
+      if (!G.faAnnounced) {
+        G.faAnnounced = true;
+        var p0 = G.p;
+        G.milestones.push(G.year + "年 FA権を取得（一軍" + faSeasonsCount() + "シーズン）");
+        newspaper({
+          date: dateStr(), good: true,
+          headline: p0.surname + "、FA権を取得！",
+          subhead: "一軍で" + faSeasonsCount() + "シーズン。国内移籍の権利を手にした",
+          body: [
+            p0.name + "選手（" + p0.age + "）が、今季で一軍シーズンの累積が" + faSeasonsCount() + "年に達し、国内フリーエージェント（FA）権を取得した。",
+            "戦力外通告から這い上がってきた男が、今度は「自分の意思で移籍先を選べる」権利を手にしたことになる。宣言するかどうかは、本人の判断に委ねられる。",
+            "球団は慰留に全力を挙げる方針だが、他球団の動向次第では争奪戦になる可能性もある。"
+          ],
+          comment: "ここまで来るのに時間がかかりました。権利は手にしましたが、どう使うかは自分で決めます"
+        }, function () { renderFaChoice(); });
+        return;
+      }
+      renderFaChoice();
+    }
+    function renderFaChoice() {
+      var p = G.p;
+      var teamShort = teamShortOf(G.teamName);
+      var html = '<div class="panel"><h2>FA権 ― 宣言するか、残るか</h2><div class="story">' +
+        "<p>一軍" + faSeasonsCount() + "シーズンを積み上げ、あなたは<b>FA権</b>を持っている。今季も" + esc(teamShort) + "で結果を残し、来季の契約を勝ち取った。ここで、選手としての意思を示す岐路が来た。</p>" +
+        "<p><b>FA宣言</b>をすれば、他球団からのオファーを比較して移籍先を自分で選べる。条件は今季までの実績と能力で決まる――人気選手には複数年・高年俸のオファーが集まるが、評価が低ければ、オファーが1件も届かないリスクもある（その場合は残留交渉などの救済は残されている）。</p>" +
+        "<p><b>宣言せず残留</b>を選べば、例年どおり" + esc(teamShort) + "と契約を更新する。安全だが、移籍のチャンスはまた来年まで持ち越しになる。</p>" +
+        '<p class="muted">現在の年俸：' + money(G.contractSalary) + "／実力" + Math.round(p.ability) + "／実績" + Math.round(p.record) + "／今季の出来" + Math.round(G.lastPerf || 0) + "</p></div></div>";
+      show(html, [
+        { label: "FA宣言する", sub: "他球団のオファーを募り、移籍先を自分で選ぶ。オファーゼロのリスクもある", cls: "primary", fn: doFaDeclare },
+        { label: "宣言せず残留する", sub: esc(teamShort) + "と通常の契約更新を行う", fn: doFaStay }
+      ], { kind: "call", name: "faDecision" });
+    }
+    function doFaStay() {
+      var p = G.p;
+      var perf = typeof G.lastPerf === "number" ? G.lastPerf : 55;
+      var newSal = npbRenewSalary(G.contractSalary, npbTargetSalary(perf, lastLineOf(p), G.teamName));
+      G.contractSalary = newSal; p.salary = newSal;
+      if (newSal > (p.peakSalary || 0)) p.peakSalary = newSal;
+      G.faContractYearsLeft = 0;
+      G.shihaiSeasonsAfter++;
+      p.age++;
+      G.milestones.push(G.year + "年 FA権を行使せず" + teamShortOf(G.teamName) + "に残留");
+      var html = '<div class="panel"><h2>FA宣言せず、残留</h2><div class="story">' +
+        "<p>熟慮の末、FA宣言は見送った。" + esc(G.teamName) + "と来季の契約を更新する。年俸は" + money(newSal) + "。</p>" +
+        "<p>慣れ親しんだチームで、もう1年勝負する。FA権は来季も手元に残る。使うかどうかは、また来年の秋に決めればいい。</p></div></div>";
+      show(html, continueOrRetireActions(), { kind: "continueOrRetire", html: html });
+    }
+    function doFaDeclare() {
+      var p = G.p;
+      G.faOffers = generateFaOffers();
+      G.milestones.push(G.year + "年 FA宣言");
+      if (!G.faOffers.length) { showFaZeroRescue(); return; }
+      showFaOffers();
+    }
+    function showFaOffers() {
+      var p = G.p;
+      var offers = G.faOffers || [];
+      if (!offers.length) { showFaZeroRescue(); return; }
+      var rows = offers.map(function (o) {
+        return "<tr><td>" + esc(o.teamShort) + (o.isRetention ? "（慰留）" : "") + "</td><td>" + money(o.salary) + "</td><td>" + o.years + "年</td><td style=\"white-space:normal;min-width:150px\">" + esc(o.opp) + "</td></tr>";
+      }).join("");
+      var html = '<div class="panel"><h2>FA宣言 ― ' + offers.length + '球団からオファー</h2>' +
+        '<p class="story">宣言から数日、代理人のもとに' + offers.length + '球団からの正式オファーが届いた。年俸・契約年数・出場機会の見込みは球団ごとに違う。複数年契約を選べば、その期間は契約が保証される（年俸は契約額のまま、戦力外の心配なくプレーできる）。どこでプレーするかは、自分で決める。</p>' +
+        '<div class="tbl-scroll"><table class="stats"><thead><tr><th>球団</th><th>年俸</th><th>契約</th><th>出場機会の見込み</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+        '<p class="muted">出場機会の見込みは、その球団の同ポジション（' + esc(p.pos) + '）の層の厚さから代理人が見積もったものです。移籍後の序列は、これまでどおり実力と実績で決まります。</p></div>';
+      var acts = offers.map(function (o, idx) {
+        return {
+          label: (o.isRetention ? "残留する ― " : "移籍する ― ") + o.teamFull,
+          sub: "年俸" + money(o.salary) + "／" + o.years + "年契約／" + o.opp,
+          cls: o.isRetention ? "" : "primary",
+          fn: function () { signFaOffer(idx); }
+        };
+      });
+      show(html, acts, { kind: "faOffers" });
+    }
+    function signFaOffer(idx) {
+      var p = G.p;
+      var offers = G.faOffers || [];
+      var o = offers[idx];
+      if (!o) { showFaOffers(); return; }
+      var oldTeamFull = G.teamName;
+      var oldShort = teamShortOf(oldTeamFull);
+      G.faOffers = null;
+      G.contractSalary = o.salary; p.salary = o.salary;
+      if (o.salary > (p.peakSalary || 0)) p.peakSalary = o.salary;
+      G.faContractYearsLeft = o.years;
+      G.shihaiSeasonsAfter++;
+      p.age++;
+      if (o.isRetention || o.teamFull === oldTeamFull) {
+        G.milestones.push(G.year + "年 FA宣言の末、" + oldShort + "に残留（" + o.years + "年契約）");
+        var htmlR = '<div class="panel"><h2>FA宣言の末、残留を決断</h2><div class="story">' +
+          "<p>他球団のオファーと天秤にかけた末、選んだのは" + esc(oldTeamFull) + "への残留だった。年俸" + money(o.salary) + "、" + o.years + "年契約。球団の慰留が実を結んだ形だ。</p>" +
+          "<p>移籍はしなかった。だが「選んだ末の残留」は、「選べなかった残留」とは重みが違う。来季はこの決断にふさわしい結果が求められる。</p></div></div>";
+        show(htmlR, continueOrRetireActions(), { kind: "continueOrRetire", html: htmlR });
+        return;
+      }
+      G.teamName = o.teamFull;
+      G.envLabel = "支配下契約（" + o.teamShort + "）";
+      G.milestones.push(G.year + "年 FA移籍で" + oldShort + "から" + o.teamShort + "へ");
+      newspaper({
+        date: dateStr(), good: true,
+        headline: p.surname + "、FAで" + o.teamShort + "へ移籍！",
+        subhead: oldShort + "から" + o.teamShort + "へ。年俸" + money(o.salary) + "の" + o.years + "年契約（推定）",
+        body: [
+          "FA宣言していた" + p.name + "選手（" + p.age + "）が、" + o.teamFull + "への移籍を決断したことが分かった。",
+          "戦力外通告を経験し、這い上がってFA権を手にし、今度は自分の意思で新天地を選んだ。オファーは複数球団から届いたとされ、" + p.surname + "は出場機会と条件を比較した末に" + o.teamShort + "を選んだという。",
+          "人的補償などの手続きは簡略化され、移籍は速やかに成立した。新天地での序列は、これまでどおり実力と実績で決まる。背負う期待は大きい。"
+        ],
+        comment: "選ぶ権利を得るまで、長かった。この決断を正解にするために、新しいチームでも結果を出します"
+      }, function () {
+        var htmlT = '<div class="panel"><h2>新天地 ― ' + esc(o.teamFull) + '</h2><div class="story">' +
+          "<p>" + esc(o.teamFull) + "と" + o.years + "年契約を結んだ。年俸は" + money(o.salary) + "。" + (o.years >= 2 ? "複数年契約の期間中は、契約が保証される。" : "") + "</p>" +
+          "<p>環境は変わる。だが、やることは同じだ。実力と実績で、序列を勝ち取る。</p></div></div>";
+        show(htmlT, continueOrRetireActions(), { kind: "continueOrRetire", html: htmlT });
+      });
+    }
+    function showFaZeroRescue() {
+      var p = G.p;
+      var teamShort = teamShortOf(G.teamName);
+      var html = '<div class="panel"><h2>FA宣言 ― オファーは、届かなかった</h2><div class="story">' +
+        "<p>宣言から公示期間が過ぎても、他球団からの正式オファーは1件も届かなかった。そして" + esc(teamShort) + "も、宣言した選手への慰留オファーは見送ったという。市場の評価は、今季までの実績と年齢の現実を映していた。</p>" +
+        "<p>だが、野球人生がここで終わるわけではない。道はまだ残されている。</p></div></div>";
+      show(html, [
+        { label: teamShort + "に頭を下げ、残留交渉をする", sub: "球団の温情で、年俸ダウンを受け入れて残留する（1年契約）", cls: "primary", fn: faRescueStay },
+        { label: "独立リーグなど、他の進路を探す", sub: "FA宣言は実らなかったが、オフの進路選択（独立／海外／社会人など）から現役続行を目指す", fn: faRescueLeave },
+        { label: "現役を引退する", cls: "red", fn: confirmRetire }
+      ], { kind: "call", name: "faZeroRescue" });
+    }
+    function faRescueStay() {
+      var p = G.p;
+      var newSal = Math.round(clamp(G.contractSalary * 0.75, 440, G.contractSalary) / 10) * 10;
+      G.contractSalary = newSal; p.salary = newSal;
+      G.faContractYearsLeft = 0;
+      G.faOffers = null;
+      G.shihaiSeasonsAfter++;
+      p.age++;
+      G.milestones.push(G.year + "年 FA宣言もオファーなく、" + teamShortOf(G.teamName) + "に残留交渉で残留");
+      var html = '<div class="panel"><h2>残留交渉 ― 頭を下げて、残った</h2><div class="story">' +
+        "<p>球団事務所で頭を下げた。「もう一度、このチームでプレーさせてください」。球団はベテランの意地を買って、年俸" + money(newSal) + "へのダウンを条件に、1年契約を提示してきた。</p>" +
+        "<p>屈辱はある。だが、ユニフォームを着続けられる。来季、数字で見返すしかない。</p></div></div>";
+      show(html, continueOrRetireActions(), { kind: "continueOrRetire", html: html });
+    }
+    function faRescueLeave() {
+      var p = G.p;
+      G.excludeTeam = G.teamName || p.team.full; // FA宣言した元の球団は、このオフの他球団経路から外れる
+      G.faOffers = null;
+      G.phase = "released"; G.envLabel = "自由契約"; G.teamName = null;
+      p.age++;
+      var html = '<div class="panel"><h2>新天地は、自分で探す</h2><div class="story">' +
+        "<p>FA市場では実らなかった。それでも現役への意欲は消えていない。独立リーグ、海外、社会人――プレーできる場所を、もう一度自分の足で探す冬が始まる。</p></div></div>";
+      show(html, [
+        { label: "オフの進路選択へ", cls: "primary", fn: function () { offseason(); } },
+        { label: "現役を引退する", cls: "red", fn: confirmRetire }
+      ], { kind: "static", html: html, acts: [
+        { label: "オフの進路選択へ", cls: "primary", h: "offseason" },
+        { label: "現役を引退する", cls: "red", h: "confirmRetire" }
+      ] });
+    }
+
     /* ---------------- rendering core ---------------- */
     var mainEl = document.getElementById("main");
     var sbEl = document.getElementById("statusbar");
@@ -788,10 +1222,14 @@
       var p = G.p;
       sbEl.style.display = "block";
       var badgeCls = (G.phase === "released") ? "badge hot" : "badge";
+      var faBadge = faHasRight()
+        ? '<span class="badge">FA権取得済み（一軍' + faSeasonsCount() + 'シーズン）</span>'
+        : (faSeasonsCount() > 0 ? '<span class="meta">一軍' + faSeasonsCount() + 'シーズン（FAまであと' + (FA_REQUIRED_SEASONS - faSeasonsCount()) + 'シーズン）</span>' : '');
+      if (G.meikyukai) faBadge += '<span class="badge" style="border-color:var(--gold);color:var(--gold)">🏆 名球会会員</span>';
       sbEl.innerHTML =
         '<div class="who"><span class="nm">' + esc(p.name) + '</span>' +
         '<span class="meta">' + p.age + '歳 / ' + esc(p.pos) + ' / ' + esc(p.hand) + '</span>' +
-        '<span class="' + badgeCls + '">' + esc(G.envLabel) + '</span>' +
+        '<span class="' + badgeCls + '">' + esc(G.envLabel) + '</span>' + faBadge +
         '<span class="meta">' + G.year + '年' + (G.month ? G.month + '月' : '') + '・戦力外 ' + G.releases + '回' + (G.comebacks ? '・支配下復帰 ' + G.comebacks + '回' : '') + '</span></div>' +
         '<div class="statgrid">' +
         statHtml("実力", p.ability) + statHtml("コンディション", p.condition) +
@@ -902,9 +1340,11 @@
         "<dt>家族・生活</dt><dd>" + esc(p.family ? p.family.label : "独身／一人暮らし") + "</dd>" +
         "<dt>通算成績</dt><dd>" + esc(totalsText(p)) + "</dd>" +
         "<dt>年俸</dt><dd>最高 " + money(p.peakSalary) + " → 今季 " + money(p.salary) + "</dd>" +
+        "<dt>FA権</dt><dd>" + (faSeasonsCountFor(p) >= FA_REQUIRED_SEASONS ? "取得済み（一軍" + faSeasonsCountFor(p) + "シーズン）" : "未取得（一軍" + faSeasonsCountFor(p) + "シーズン／あと" + (FA_REQUIRED_SEASONS - faSeasonsCountFor(p)) + "シーズン）") + "</dd>" +
         "<dt>プロ通算収入</dt><dd>推定 " + money(p.careerEarn) + "／現在の貯金 " + money(p.savings) + "</dd>" +
         "</dl>";
       html += '<div class="titles-box"><div class="lb">獲得タイトル</div><div class="tt">' + (p.titles.length ? esc(p.titles.join("、")) : "なし") + "</div></div>";
+      html += careerTotalsHtml(p);
       if (!compact) {
         html += "<h3 style='margin-top:16px'>プロ入り後の年次成績</h3>" + seasonTableHtml(p.seasons, p.type);
         html += '<div class="reason-box"><div class="lb">通告の理由</div><div class="tx">' + esc(p.reason) + "</div></div>";
@@ -924,7 +1364,7 @@
         '<div style="font-size:13px">球団事務所に呼び出された日から、第二の野球人生が始まる。</div>' +
         "</div></div>" +
         '<div class="title-lead"><p>毎年、NPBでは<b>約170人</b>の選手が戦力外通告や引退で球界を去る（NPB進路調査・2025年対象169人）。そのうち支配下で現役を続けられたのは<b>わずか10人（5.9%）</b>。最大の受け皿は育成契約（28.4%）で、合同トライアウトの合格率は<b>3〜8%</b>しかない。</p>' +
-        "<p>あなたは今、その通告を受けたばかりの選手になる。選手は完全ランダム生成。育成契約、独立リーグ、海外挑戦、社会人野球――どの道を選んでも、人生は選択の連続だ。海外の行き先や、独立・社会人の所属チームはオファーの中から自分で選べる。実力と実績があれば、MLB挑戦という大博打の扉も開く。這い上がれるかは、実力と、判断と、少しの運にかかっている。なお、40歳を迎えた時点でNPB支配下に所属していなければ、その時点で現役生活は終わる（ただし、MLB＝メジャーに昇格して在籍している間だけはその限りではない。もっともメジャーにも45歳という天井があり、45歳のシーズンを終えれば年齢引退となる。マイナーリーグでは40歳の壁を越えられず、帰国して他の進路に移れば通常どおり適用される）。</p></div>" +
+        "<p>あなたは今、その通告を受けたばかりの選手になる。選手は完全ランダム生成。育成契約、独立リーグ、海外挑戦、社会人野球――どの道を選んでも、人生は選択の連続だ。海外の行き先や、独立・社会人の所属チームはオファーの中から自分で選べる。実力と実績があれば、MLB挑戦という大博打の扉も開く。這い上がれるかは、実力と、判断と、少しの運にかかっている。一軍で8シーズンを積み上げればFA権を取得し、オフに宣言して移籍先を自分で選ぶこともできる。通算記録は所属先をまたいで積み上がり、500安打・100勝などの節目はニュースで報じられる。究極の到達点は名球会――日米通算（NPB＋MLB）で野手2000安打、投手200勝または250セーブに届けば、ブレザーを授与され、引退後の進路でも最良のオファーが届く。そして引退のときは、コーチ就任や解説者など、現役時代の実績に応じた進路を自分で選んで野球人生を締めくくる。なお、40歳を迎えた時点でNPB支配下に所属していなければ、その時点で現役生活は終わる（ただし、MLB＝メジャーに昇格して在籍している間だけはその限りではない。もっともメジャーにも45歳という天井があり、45歳のシーズンを終えれば年齢引退となる。マイナーリーグでは40歳の壁を越えられず、帰国して他の進路に移れば通常どおり適用される）。</p></div>" +
         '<details class="src"><summary>難易度の根拠にした実データ</summary><ul>' +
         "<li>NPB公式「戦力外／現役引退選手の進路調査」（2025年・対象169人）：支配下続行5.9%、育成契約28.4%、独立リーグ4.7%、社会人野球10.7%、海外10.1%</li>" +
         "<li>12球団合同トライアウト：近年の参加者33〜59人、NPB契約1〜4人（合格率3〜8%、ほぼ全員が育成契約）／報道集計（Full-Count等）</li>" +
@@ -933,6 +1373,8 @@
         "<li>NPBを去る選手の平均年齢は27.2歳・平均在籍6.8年（NPB進路調査2025）</li>" +
         "<li>年俸：日本プロ野球選手会の年俸調査（2024年）ではNPB平均は約4,700万円で、球団別平均には大きな差がある（ソフトバンクが最高水準、巨人・阪神が続き、日本ハム・広島・中日が低め）。支配下の最低年俸は440万円、育成は240万円。契約更新では成績から決まる目標年俸へ寄せ、減額は実際の減額制限（原則25%まで、1億円超は40%まで）の範囲に収めている</li>" +
         "<li>海外・MLBの年俸：MLB最低年俸は2025年で76万2,000ドル、マイナーリーグは週給制（2023年改定でA級580ドル／AA級680ドル／AAA級1,080ドル）。KBOの外国人選手は初年度の年俸上限が100万ドル、CPBLの外国人は月額2.5万〜4万ドル級が相場とされる</li>" +
+        "<li>FA権：現実の国内FAは一軍登録日数の累積で取得する（高校卒で8年が目安）。このゲームでは簡略化し、一軍（NPB支配下）でプレーしたシーズン数の累積が8に達した時点で取得とする。人的補償などの手続きもゲーム向けに簡略化している</li>" +
+        "<li>名球会：入会条件は現実の基準に準拠し、野手は日米通算（NPB＋MLB）2000安打、投手は日米通算200勝または250セーブ。マイナー・海外・独立・社会人・育成での数字は含めない。全所属先を通じた通算記録の節目（500安打、100勝など）は、所属をまたいで積み上げて別途報じる</li>" +
         "</ul></details>";
       var titleActs = [];
       var savedCareer = peekCareerSave();
@@ -1017,7 +1459,7 @@
       });
       acts.push({
         label: "海外挑戦を目指す",
-        sub: "台湾・韓国・中国・欧州・東南アジアなど10のリーグから行き先を選べる。実力と実績次第ではMLB挑戦（マイナー契約）の話も",
+        sub: "台湾・韓国・メキシコ・欧州・東南アジアなど13のリーグに加え、オフのウィンターリーグ（ドミニカ／プエルトリコ／メキシコ冬季）への短期参戦も。実力と実績次第ではMLB挑戦（マイナー契約）の話も",
         fn: doOverseas
       });
       acts.push({
@@ -1219,9 +1661,13 @@
       G.month = 12;
       // 行き先は実績と能力の総合評価で決まる
       var score = p.record * 0.6 + p.ability * 0.4;
-      var available = OVERSEAS.filter(function (ov) { return score >= ov.req; });
-      var unavailable = OVERSEAS.filter(function (ov) { return score < ov.req; });
-      if (available.length === 0) {
+      // ウィンターリーグ（winter）は通常の行き先とは別枠：オフの短期参戦として扱う
+      var available = OVERSEAS.filter(function (ov) { return !ov.winter && score >= ov.req; });
+      var unavailable = OVERSEAS.filter(function (ov) { return !ov.winter && score < ov.req; });
+      var winterDone = G.winterYear === G.year;
+      var winterAvailable = winterDone ? [] : OVERSEAS.filter(function (ov) { return ov.winter && score >= ov.req; });
+      var winterLocked = winterDone ? [] : OVERSEAS.filter(function (ov) { return ov.winter && score < ov.req; });
+      if (available.length === 0 && winterAvailable.length === 0) {
         failScreen("海外球団からのオファーなし",
           "<p>代理人が各国の球団に打診したが、今の実績・能力では、どのリーグからも声がかからなかった。海外は「実績のある元NPB選手」が優先される世界で、一番門戸の広いリーグでも最低限の評価は必要だ。</p>" +
           "<p>まずは国内でプレーできる場所を確保し、実績と能力を積み上げてから、もう一度海外を目指すのが現実的だ。</p>" +
@@ -1239,11 +1685,29 @@
           '<p class="story small">今の総合評価では、以下のリーグからはまだ話が来ていない。実績と能力を上げれば、次はここを目指せる。</p>' +
           '<ul class="small" style="margin:6px 0 0;padding-left:20px;line-height:1.8">' + items + "</ul></div>";
       }
+      var winterHtml = "";
+      if (winterAvailable.length > 0 || winterLocked.length > 0 || winterDone) {
+        winterHtml = '<div style="margin-top:12px"><h3>ウィンターリーグ（オフの短期参戦）</h3>' +
+          '<p class="story small">ドミニカ／プエルトリコ／メキシコ冬季のウィンターリーグは、11〜1月頃の短期参戦枠。来季の所属先は別に決めるもので、参戦してもシーズンは消費しない。元MLBやマイナー上位級が集まるレベルは高く、短期で結果を求められるが、活躍すればNPB復帰やマイナー契約の目に留まる。</p>';
+        if (winterDone) {
+          winterHtml += '<p class="story small">このオフはすでにウィンターリーグに参戦済みだ。来季の所属先を決めよう。</p>';
+        } else {
+          if (winterLocked.length > 0) {
+            var wItems = winterLocked.slice().sort(function (a, b) { return a.req - b.req; }).map(function (ov) {
+              return "<li>" + esc(ov.country) + " ― " + esc(ov.league) + "（目安：総合評価" + ov.req + "以上）</li>";
+            }).join("");
+            winterHtml += '<ul class="small" style="margin:6px 0 0;padding-left:20px;line-height:1.8">' + wItems + "</ul>" +
+              '<p class="story small">上の大会は、今の総合評価ではまだ誘いが来ていない。</p>';
+          }
+        }
+        winterHtml += "</div>";
+      }
       var html = '<div class="panel"><h2>海外挑戦 ― 行き先を選ぶ</h2>' +
         '<p class="story">行き先は、実績（record）と能力（ability）を合わせた<strong>総合評価</strong>で決まる。レベルの低いリーグは、よほど実績・能力が低くない限りほぼ全員に開かれている。一方、レベルの高いリーグは、評価が届いた選手にだけ話が来る。</p>' +
         '<p class="story">あなたの総合評価は <strong>' + Math.round(score) + '</strong>（実績 ' + Math.round(p.record) + ' × 0.6 ＋ 能力 ' + Math.round(p.ability) + ' × 0.4）。この評価で声がかかったリーグが、下の選択肢に出ている。レベル、年俸、外国人枠の厳しさ、NPB復帰への近さはリーグごとにまったく違う。目先の条件を取るか、復帰への近さを取るか――行き先の選択そのものが勝負だ。</p>' +
         (canMLB ? '<p class="story" style="font-weight:700;color:var(--red)">さらに、MLB球団から「マイナー契約なら」という打診も届いている。夢の大博打に挑むかどうかも含め、選べるのは実力と実績のある選手だけだ。</p>' : "") +
         unavailableHtml +
+        winterHtml +
         "</div>";
       var acts = available.map(function (ov) {
         return {
@@ -1252,11 +1716,18 @@
           fn: function () { signOverseas(ov); }
         };
       });
+      winterAvailable.forEach(function (ov) {
+        acts.push({
+          label: "【短期参戦】" + ov.country + " ― " + ov.league,
+          sub: "オフの短期派遣（シーズンは消費しない）／レベル：" + ov.level + "／参加費・報酬：" + money(ov.pay[0]) + "〜" + money(ov.pay[1]) + "／NPB復帰への近さ：" + ov.npb,
+          fn: function () { doWinterLeague(ov); }
+        });
+      });
       if (canMLB) {
         acts.unshift({
           label: "アメリカ ― MLB挑戦（マイナー契約）",
           cls: "primary",
-          sub: "夢の大博打。年俸は月給換算でわずかで貯金は削られる。昇格はAAA→MLBと階段が険しく、MLB到達は奇跡級。失敗すれば年齢と貯金を失って帰国する",
+          sub: "夢の大博打。年俸は月給換算でわずかで貯金は削られる。昇格はA→AA→AAA→MLBと階段が険しく、MLB到達は奇跡級。失敗すれば年齢と貯金を失って帰国する",
           fn: doMLB
         });
       }
@@ -1289,6 +1760,104 @@
         body: overseasBody,
         comment: "環境のせいにはしない。結果を出して、必ず日本に戻ってきます"
       }, function () { startSeasonIntro(); });
+    }
+
+    /* ---------------- ウィンターリーグ（オフの短期参戦） ----------------
+       11〜1月頃の短期派遣。通常のシーズンは消費せず、短期の成績だけが問われる。
+       参戦後は元の進路選択（オフの進路選択）に戻り、来季の所属先を改めて決める。
+       1オフに1回まで。活躍すれば、その場でNPB育成やMLBマイナー契約の目に留まることがある。 */
+    function doWinterLeague(ov) {
+      var p = G.p;
+      if (G.winterYear === G.year) { offseason(); return; } // このオフは参戦済み
+      G.winterYear = G.year;
+      G.month = 12;
+      var team = pick(ov.teams);
+      // 短期決戦の出来：本人の力にリーグの水準（perfMod）と短期戦のブレが乗る
+      var perf = clamp(p.ability * 0.55 + p.record * 0.25 + (p.condition - 55) * 0.2 + (ov.perfMod || 0) + rnd(-11, 11), 4, 99);
+      perf = Math.round(perf);
+      // 短期成績（通常シーズンの4割程度の出場数に圧縮した1行）
+      var line = genSeasonLineFor(p, perf + 4, p.age);
+      var scale = 0.42;
+      if (line.kind === "P") {
+        line.g = Math.max(1, Math.round(line.g * scale)); line.w = Math.round(line.w * scale); line.l = Math.round(line.l * scale);
+        line.sv = Math.round(line.sv * scale); line.hld = Math.round(line.hld * scale); line.ip = Math.round(line.ip * scale * 10) / 10;
+      } else {
+        line.g = Math.max(1, Math.round(line.g * scale)); line.ab = Math.round(line.ab * scale); line.h = Math.round(line.h * scale);
+        line.hr = Math.round(line.hr * scale); line.rbi = Math.round(line.rbi * scale); line.sb = Math.round(line.sb * scale);
+      }
+      var pay = overseasTargetSalary(ov, perf);
+      p.savings = Math.round(p.savings + pay);
+      // 実績・注目度への反映：結果を残せば評価が上がり、通用しなければ静かに下がる
+      var recDelta = perf >= 74 ? 4 : perf >= 64 ? 2 : perf >= 54 ? 1 : perf >= 42 ? 0 : -1;
+      p.record = clamp(p.record + recDelta, 1, 99);
+      if (perf >= 64) p.fame = clamp(p.fame + 2, 0, 99);
+      p.condition = clamp(p.condition + rnd(-4, 3), 15, 95); // 短期遠征の疲労と実戦感覚のトレードオフ
+      G.milestones.push(G.year + "年 ウィンターリーグ参戦（" + ov.league.split("（")[0] + "・" + team + "）");
+      // 目に留まる判定：大活躍なら、その場で声がかかることがある
+      var buzz = null, buzzTeam = null;
+      if (perf >= 70) {
+        var buzzBase = (perf - 68) * 0.02 * (ov.backMul || 1); // リーグの「NPB復帰への近さ」が届きやすさを左右する
+        if (chance(clamp(buzzBase, 0, 0.4))) { buzz = "npb"; buzzTeam = pick(candidateTeams()); }
+        else if (mlbEligible() && perf >= 76 && chance(0.18)) { buzz = "mlb"; }
+      }
+      G.winterResult = {
+        country: ov.country, league: ov.league, team: team, perf: perf,
+        lineText: seasonLineText(line), pay: pay, recDelta: recDelta, buzz: buzz,
+        buzzTeamFull: buzzTeam ? buzzTeam.full : null, buzzTeamShort: buzzTeam ? buzzTeam.short : null
+      };
+      newspaper({
+        date: dateStr(), good: perf >= 54,
+        headline: p.surname + "、" + ov.country + "のウィンターリーグに参戦",
+        subhead: ov.league + "・" + team + "と短期契約。オフの武者修行へ",
+        body: [
+          "元" + p.team.full + "の" + p.name + "選手（" + p.age + "）が、オフの短期参戦として" + ov.country + "の" + team + "と契約したことが分かった。",
+          ov.league.split("（")[0] + "は元MLB選手やマイナー上位級が集まるリーグで、期間は約2か月。結果が出なければ数週間で入れ替えもある、短期決戦の世界だ。",
+          "参戦が終われば日本に戻り、来季の所属先を探す。ここでの結果が、その交渉の行方を左右する。"
+        ],
+        comment: "オフに休んでいる場合じゃない。結果を出して、選択肢を増やして帰ってきます"
+      }, function () { renderWinterResult(); });
+    }
+
+    function renderWinterResult() {
+      var p = G.p, w = G.winterResult;
+      if (!w) { offseason(); return; }
+      var evalText = w.perf >= 74 ? "元MLB級が居並ぶ中でも結果を残し、現地の話題をさらった。" : w.perf >= 64 ? "十分に通用する成績を残し、スカウトのメモに名前が残った。" : w.perf >= 54 ? "まずまず通用はしたが、強烈な印象とまではいかなかった。" : w.perf >= 42 ? "レベルの高さに苦しみ、数字は平凡に終わった。" : "短期決戦の厳しさを痛感する結果に終わった。";
+      var html = '<div class="panel"><h2>ウィンターリーグ終了 ― ' + esc(w.team) + '</h2><div class="story">' +
+        "<p>" + esc(w.league) + "での短期参戦が終わった。" + esc(w.lineText) + " " + evalText + "</p>" +
+        "<p>報酬として" + money(w.pay) + "を受け取り、貯金は" + fmt(p.savings) + "万円になった。" +
+        (w.recDelta > 0 ? "現地での結果は日本の関係者にも伝わり、評価は少し上がった。" : w.recDelta < 0 ? "思うような結果が出ず、評価は少し下がった。" : "") + "</p>" +
+        "<p>さあ、日本に戻って来季の所属先を決める時間だ。</p></div></div>";
+      var acts = [];
+      if (w.buzz === "npb" && w.buzzTeamFull) {
+        html = '<div class="panel"><h2>ウィンターリーグ終了 ― ' + esc(w.team) + '</h2><div class="story">' +
+          "<p>" + esc(w.league) + "での短期参戦が終わった。" + esc(w.lineText) + " " + evalText + "</p>" +
+          "<p>報酬として" + money(w.pay) + "を受け取り、貯金は" + fmt(p.savings) + "万円になった。</p>" +
+          '<p style="font-weight:700;color:var(--red)">そして――帰国直後、' + esc(w.buzzTeamFull) + "から連絡が入った。ウィンターリーグでのプレーがスカウトの目に留まり、育成契約のオファーが届いたという。</p></div></div>";
+        acts.push({
+          label: w.buzzTeamShort + "の育成オファーを受ける",
+          cls: "primary",
+          sub: "ウィンターリーグでの活躍が認められた。まず育成から支配下を目指す",
+          fn: function () {
+            var t = TEAMS.filter(function (x) { return x.full === w.buzzTeamFull; })[0] || p.team;
+            G.winterResult = null;
+            signIkusei(t, "ウィンターリーグでの活躍が認められ");
+          }
+        });
+      } else if (w.buzz === "mlb") {
+        html = '<div class="panel"><h2>ウィンターリーグ終了 ― ' + esc(w.team) + '</h2><div class="story">' +
+          "<p>" + esc(w.league) + "での短期参戦が終わった。" + esc(w.lineText) + " " + evalText + "</p>" +
+          "<p>報酬として" + money(w.pay) + "を受け取り、貯金は" + fmt(p.savings) + "万円になった。</p>" +
+          '<p style="font-weight:700;color:var(--red)">現地でプレーを見たMLB球団のスカウトから、「マイナー契約なら」という打診が届いている。夢の大博打に、今すぐ挑むこともできる。</p></div></div>';
+        acts.push({
+          label: "打診を受けてMLB挑戦に踏み切る（マイナー契約）",
+          cls: "primary",
+          sub: "夢の大博打。年俸はわずかで貯金は削られる。昇格はA→AA→AAA→MLBと階段が険しい",
+          fn: function () { G.winterResult = null; doMLB(); }
+        });
+      }
+      acts.push({ label: "オフの進路選択に戻る", cls: w.buzz ? "" : "primary", fn: function () { G.winterResult = null; offseason(); } });
+      if (w.buzz) acts.push({ label: "現役を引退する", cls: "red", fn: confirmRetire });
+      show(html, acts, { kind: "call", name: "winterResult" });
     }
 
     function doMLB() {
@@ -1719,6 +2288,8 @@
 
     function seasonResult() {
       var p = G.p;
+      ensureCareerState();
+      var totalsBefore = careerTotalsAll(p); // 節目判定用：このシーズンを足す前の全所属通算
       G.month = 10;
       var perf = seasonPerformance();
       G.lastPerf = Math.round(perf);
@@ -1726,6 +2297,12 @@
       line.year = p.proYears + countPostSeasons() + 1;
       line.age = p.age; line.teamName = G.teamName; line.env = G.phase; line.league = currentLeagueLabel();
       p.seasons.push(line);
+      // 節目・名球会の判定（シーズン成績を積み上げた直後＝オフのタイミングで報じる）
+      var newMilestones = collectMilestoneNews(totalsBefore, careerTotalsAll(p));
+      var becameMeikyukai = refreshMeikyukaiStatus();
+      G._pendingRecordNews = [];
+      if (newMilestones.length) G._pendingRecordNews.push({ kind: "milestone", defs: newMilestones });
+      if (becameMeikyukai && !G.meikyukaiAnnounced) G._pendingRecordNews.push({ kind: "meikyukai" });
       p.postSeasons = p.seasons.filter(function (s) { return s.env !== "NPB" || s.year > p.proYears; });
       // 家計
       var fin = seasonFinance();
@@ -1744,9 +2321,14 @@
       G.yearsInEnv++;
       var lineText = seasonLineText(line);
       var evalText = perf >= 75 ? "文句なしの活躍だった。" : perf >= 62 ? "十分に通用する成績を残した。" : perf >= 50 ? "可もなく不可もなく、という成績だった。" : perf >= 38 ? "思うような結果は出なかった。" : "厳しいシーズンだった。数字は正直だ。";
+      var recordBox = "";
+      if (newMilestones.length) recordBox += '<div class="toast good">🎉 ' + esc(newMilestones.map(function (d) { return d.label; }).join("、")) + '達成！（全所属通算）</div>';
+      if (becameMeikyukai) recordBox += '<div class="toast good">🏆 名球会入りの条件を達成！（' + esc(G.meikyukaiVia || "") + '）</div>';
       var html = '<div class="panel"><h2>' + G.year + '年シーズン終了 ― ' + esc(G.teamName) + '</h2>' +
         '<p class="story">' + esc(lineText) + " " + evalText + "</p>" +
+        recordBox +
         seasonTableHtml([line], p.type).replace("年目", "年（" + esc(envShort()) + "）") +
+        careerTotalsHtml(p) +
         '<h3>今季の家計</h3><div class="finance">' +
         fin.rows.map(function (r) { return '<div class="row"><span>' + esc(r[0]) + '</span><span>' + (r[1] >= 0 ? "+" : "−") + fmt(Math.abs(r[1])) + "万円</span></div>"; }).join("") +
         '<div class="row ttl"><span>貯金の増減</span><span>' + (fin.net >= 0 ? "+" : "−") + fmt(Math.abs(fin.net)) + '万円 → 残高 ' + fmt(p.savings) + "万円</span></div></div>" +
@@ -1754,6 +2336,9 @@
         "</div>";
       var next = (p.savings <= -50) ? forcedRetireByMoney : postSeasonJudgment;
       show(html, [{ label: "秋 ― 契約の季節へ", cls: "primary", fn: next }], { kind: "seasonResult", html: html });
+      // 節目／名球会の新聞は、結果パネル（とそのセーブ）の上に重ねて出す。
+      // 閉じれば結果パネルに戻り、報告済みフラグがあるため二重には出ない
+      if (G._pendingRecordNews && G._pendingRecordNews.length) drainRecordNews(null);
     }
     function countPostSeasons() { return G.p.seasons.length - G.p.proYears; }
     function envShort() {
@@ -1828,6 +2413,18 @@
       var p = G.p, perf = G.lastPerf;
       G.month = 10;
       if (G.phase === "npb") {
+        // FA移籍などで結んだ複数年契約の期間中は、契約が保証される（戦力外判定を行わず、年俸も契約額のまま）
+        if ((G.faContractYearsLeft || 0) > 1) {
+          G.faContractYearsLeft--;
+          G.shihaiSeasonsAfter++;
+          p.age++;
+          var htmlGuar = '<div class="panel"><h2>複数年契約 ― 来季も契約は続く</h2><div class="story">' +
+            "<p>" + esc(G.teamName) + "との複数年契約は、あと" + G.faContractYearsLeft + "年残っている。年俸は契約どおり" + money(G.contractSalary) + "。戦力外の心配なく、プレーに集中できる立場だ。</p>" +
+            "<p>保証された立場に甘えず、結果を出し続けろ。契約が切れる年に、またFAの岐路が来る。</p></div></div>";
+          show(htmlGuar, continueOrRetireActions(), { kind: "continueOrRetire", html: htmlGuar });
+          return;
+        }
+        if ((G.faContractYearsLeft || 0) === 1) G.faContractYearsLeft = 0; // 契約最終年を終えた。ここから通常の判定・FA判定へ
         var strength = lastSeasonStrength();
         var relP = perf >= 78 ? 0.01 : perf >= 70 ? 0.02 : perf >= 62 ? 0.05 : perf >= 52 ? 0.18 : perf >= 44 ? 0.42 : perf >= 34 ? 0.66 : 0.85;
         // 年齢ペナルティは「成績が落ちているとき」にこそ重く効く。
@@ -1846,6 +2443,8 @@
           if (retireOfferEligible()) return showRetireOffer();
           return secondRelease("npb");
         }
+        // 契約を勝ち取った上でFA権を持っていれば、更新の前に必ずFAの岐路を提示する
+        if (faHasRight()) { showFaDecision(); return; }
         // 残留：年俸更新。前年俸へのアンカーはやめ、今季の成績から決まる目標年俸へ寄せる
         // （13勝級のシーズンをすれば、安い出発点でも1年で主力級の水準に届く）
         var newSal = npbRenewSalary(G.contractSalary, npbTargetSalary(perf, lastLineOf(p), G.teamName));
@@ -2089,7 +2688,7 @@
         return;
       }
       if (G.phase === "mlb") {
-        var lv = G.mlbLevel || "A";
+        var lv = G.mlbLevel || "AAA"; // レベル未保存の旧セーブはAAA相当（resumeCareer でも移行する）
         if (lv === "MLB") {
           // MLB残留判定：結果を残し続けなければマイナー降格か解雇
           var mlbCutP = perf >= 58 ? 0.08 : perf >= 48 ? 0.3 : 0.62;
@@ -2217,6 +2816,41 @@
             { label: "ここで帰国して日本の進路を探す", h: "mlbReturn" },
             { label: "現役を引退する", cls: "red", h: "confirmRetire" }
           ] });
+          return;
+        }
+        // 降格判定：結果を残せなければ、階段を一段降ろされる（A級が最下層で、それ以上は降格しない）
+        var demoteP = 0;
+        if (lv === "AAA") demoteP = perf < 38 ? 0.38 : perf < 46 ? 0.16 : 0;
+        else if (lv === "AA") demoteP = perf < 36 ? 0.34 : perf < 44 ? 0.13 : 0;
+        if (chance(demoteP)) {
+          p.age++;
+          if (p.age >= 40) { mlbAgeRetire("demote"); return; } // マイナーでは40歳の壁を越えられない（例外はメジャー在籍中だけ）
+          var downLv = lv === "AAA" ? "AA" : "A";
+          G.mlbLevel = downLv;
+          G.contractSalary = minorSalaryFor(downLv);
+          G.envLabel = "マイナーリーグ（" + G.teamName + "傘下" + downLv + "）";
+          newspaper({
+            date: dateStr(), good: false,
+            headline: p.surname + "、" + downLv + "へ降格",
+            subhead: "結果を残せず、階段を一段降ろされた",
+            body: [
+              G.teamName + "は" + p.name + "選手（" + p.age + "）を傘下" + downLv + "へ降格させたと発表した。",
+              "マイナーリーグは実力主義の世界。昇格があれば降格もある。下のレベルで数字を残し直すしか、道は開けない。",
+              "給料も下のクラスの水準に下がる。薄給の日々は、さらに厳しくなる。"
+            ],
+            comment: "下を向いている暇はない。下のレベルで圧倒的な数字を残して、這い上がります"
+          }, function () {
+            var htmlDm = '<div class="panel"><h2>' + downLv + 'へ降格</h2><div class="story"><p>階段を一段降ろされた。屈辱だが、野球は続けられる。どうするかは、自分で決める。</p></div></div>';
+            show(htmlDm, [
+              { label: downLv + "で来季も戦う", cls: "primary", fn: function () { startSeasonIntro(); } },
+              { label: "帰国して日本の進路を探す", fn: function () { G.phase = "released"; G.envLabel = "自由契約"; G.mlbLevel = null; G.envPerfMod = 0; offseason(); } },
+              { label: "現役を引退する", cls: "red", fn: confirmRetire }
+            ], { kind: "static", html: htmlDm, acts: [
+              { label: downLv + "で来季も戦う", cls: "primary", h: "seasonIntro" },
+              { label: "帰国して日本の進路を探す", h: "mlbReturn" },
+              { label: "現役を引退する", cls: "red", h: "confirmRetire" }
+            ] });
+          });
           return;
         }
         p.age++;
@@ -2458,6 +3092,151 @@
       ], { kind: "call", name: "confirmRetire" });
     }
 
+    /* ---------------- 引退後の進路選択 ----------------
+       引退が決まったら、第二の人生は自動で決めず、必ず岐路として選ばせる。
+       提示されるオファー（コーチ就任など）は現役時代の実績・注目度・
+       キャリアの長さで変わり、選んだ進路がエピローグと最終評価（ランク）
+       の加点に反映される。花道引退・引退勧告の場合も、セレモニーの後に
+       この選択が続く。 */
+    function lastCareerTeams() {
+      var p = G.p;
+      var lastNpbTeam = null, lastOverseasTeam = null, lastIndTeam = null, hadCorp = false;
+      for (var si = p.seasons.length - 1; si >= 0; si--) {
+        var ss = p.seasons[si];
+        if (ss.env === "corporate") hadCorp = true;
+        if (!ss.teamName) continue;
+        if (!lastNpbTeam && (ss.env === "NPB" || ss.env === "npb" || ss.env === "ikusei")) lastNpbTeam = ss.teamName;
+        if (!lastOverseasTeam && ss.env === "overseas") lastOverseasTeam = ss.teamName;
+        if (!lastIndTeam && ss.env === "ind") lastIndTeam = ss.teamName;
+      }
+      if (!lastNpbTeam) lastNpbTeam = p.team.full;
+      return { npb: lastNpbTeam, overseas: lastOverseasTeam, ind: lastIndTeam, hadCorp: hadCorp };
+    }
+    function buildRetirementOptions() {
+      var p = G.p;
+      ensureCareerState();
+      var isMeikyukai = !!G.meikyukai; // 名球会会員は、コーチ・解説などのオファー条件が最良になる
+      var teams = lastCareerTeams();
+      var years = p.proYears + countPostSeasons();
+      var titles = (p.titles || []).length;
+      var homeShort = teamShortOf(teams.npb);
+      var tenureHome = teamTenureYears(teams.npb);
+      var opts = [];
+      // コーチ就任オファー：古巣が優先。古巣から声がなければ、実績次第で他球団から
+      var coachHome = isMeikyukai || p.record >= 55 || titles >= 1 || (tenureHome >= 6 && p.record >= 40) || (G.npbReturnBest === "shihai" && years >= 10 && p.record >= 45);
+      var coachOther = !coachHome && p.record >= 47 && p.fame >= 34;
+      if (coachHome) {
+        opts.push({ id: "coach_home", eligible: true, rankBonus: isMeikyukai ? 12 : 8,
+          label: "コーチに就任する（" + homeShort + "）",
+          sub: isMeikyukai ? "🏆 名球会会員として、" + teams.npb + "から一軍コーチ級の最良条件でオファー。球界最高峰の実績がものを言った" : teams.npb + "からファームコーチ就任のオファー。現役時代の実績と人望が認められた",
+          lifeLabel: "NPBコーチ・指導者（" + homeShort + "）",
+          desc: (isMeikyukai ? "名球会のブレザーを授与された男は、引退後も球界の中心にいた。" : "") + teams.npb + "のコーチに就任した。ユニフォームを着続ける人生だ。現役時代に戦力外の苦しさを知る指導者の言葉は、若い選手の胸に刺さる。「自分も拾ってもらって、ここまで来た」。その経験ごと、次の世代に手渡していく。" });
+      } else if (coachOther) {
+        var otherTeam = pick(TEAMS.filter(function (t) { return t.full !== teams.npb; }));
+        opts.push({ id: "coach_other", eligible: true, rankBonus: 8,
+          label: "コーチに就任する（" + otherTeam.short + "）",
+          sub: otherTeam.full + "からコーチ就任のオファー。古巣ではないが、実績を買われた",
+          lifeLabel: "NPBコーチ・指導者（" + otherTeam.short + "）",
+          desc: otherTeam.full + "のコーチに就任した。現役時代の所属とは違うユニフォームだが、野球人としての評価はチームの垣根を越えた。戦力外から這い上がった経験は、指導者としての何よりの財産になった。" });
+      } else {
+        opts.push({ id: "coach_none", eligible: false, rankBonus: 0,
+          label: "コーチ就任オファー（NPB）",
+          sub: "今回はオファーが届かなかった（実績・タイトル・所属年数の積み上げが、もう一歩必要だった）",
+          lifeLabel: "", desc: "" });
+      }
+      // 解説者・評論家：注目度と実績で決まる（名球会会員は最良条件で確定）
+      var commentatorOk = isMeikyukai || p.fame >= 42 || titles >= 1 || p.record >= 62;
+      opts.push({ id: "commentator", eligible: commentatorOk, rankBonus: isMeikyukai ? 12 : 8,
+        label: "解説者・評論家になる",
+        sub: commentatorOk ? (isMeikyukai ? "🏆 名球会会員として、全国ネットの解説に最良条件で迎えられた" : "注目度の高さが買われ、テレビ・配信の解説の仕事が舞い込んだ") : "解説のオファーはなかった（注目度・実績が、もう一歩必要だった）",
+        lifeLabel: "野球解説者・評論家",
+        desc: (isMeikyukai ? "名球会会員としての箔が、解説者としての格を押し上げた。" : "") + "野球解説者・評論家として、マイクの前に座る人生が始まった。戦力外の冬も、這い上がりの日々も、全部が解説の言葉に深みを与える。「あの経験があるから、この場面の選手の気持ちが分かる」。視聴者からの評判は上々だ。" });
+      // スカウト：長いキャリアと目利き（名球会会員は当然に対象）
+      var scoutOk = isMeikyukai || p.record >= 42 || years >= 11;
+      opts.push({ id: "scout", eligible: scoutOk, rankBonus: 5,
+        label: "スカウトになる（" + homeShort + "）",
+        sub: scoutOk ? teams.npb + "の編成部が、長年の経験と目利きを買ってくれた" : "スカウトの誘いはなかった（実績かキャリアの長さが、もう一歩必要だった）",
+        lifeLabel: "球団スカウト（" + homeShort + "）",
+        desc: teams.npb + "のスカウトに転身した。地方球場を回り、まだ無名の選手の可能性を見抜く仕事だ。「戦力外寸前の選手の、何が足りなくて何が光るか」――自分のキャリアそのものが、評価の物差しになっている。" });
+      // 独立リーグの指導者：独立経験があればその古巣から、なければ実績で
+      var indOk = !!teams.ind || p.record >= 30;
+      opts.push({ id: "ind_coach", eligible: indOk, rankBonus: 4,
+        label: "独立リーグの指導者になる" + (teams.ind ? "（" + teams.ind + "）" : ""),
+        sub: teams.ind ? "現役時代にプレーした独立球団が、指導者として声をかけてくれた" : "独立リーグの球団が、NPB経験者を指導者に迎えたがっている",
+        lifeLabel: teams.ind ? "独立リーグの指導者（" + teams.ind + "）" : "独立リーグの指導者",
+        desc: "独立リーグの指導者に就任した。自分と同じように、もう一度NPBを目指して汗を流す若者たちと向き合う日々だ。月給数万円の現実も、観客数百人の球場の空気も知っている。だからこそ、伝えられる言葉がある。" });
+      // 社会人野球（経験者のみ）
+      if (teams.hadCorp) {
+        opts.push({ id: "corp_coach", eligible: true, rankBonus: 5,
+          label: "社会人野球の社員兼コーチになる",
+          sub: "現役時代に所属した企業が、社員として迎え入れてくれた",
+          lifeLabel: "社会人野球の社員選手兼コーチ",
+          desc: "現役時代に所属した企業に社員として残り、社会人野球の選手兼コーチになった。安定した生活と、大好きな野球。その両方が手の中にある穏やかな日々だ。" });
+      }
+      // 誰でも選べる進路
+      opts.push({ id: "academy", eligible: true, rankBonus: 3,
+        label: "野球教室・アカデミーの指導者になる",
+        sub: "少年野球の指導者として、野球の楽しさを次の世代へ",
+        lifeLabel: "野球教室・アカデミーの指導者",
+        desc: "少年野球のアカデミーで指導者になった。週末のグラウンドには子どもたちの歓声が響く。プロの厳しさを知る男が教えるのは、まず野球を好きになること。「いつかこの中から、プロが出るかもな」。そんな夢を見るのも悪くない。" });
+      opts.push({ id: "company", eligible: true, rankBonus: 0,
+        label: "一般企業に就職する",
+        sub: "野球とは違う世界へ。スーツを着て、一からの再スタート",
+        lifeLabel: "一般企業に就職",
+        desc: "スーツに袖を通し、一般企業へ就職した。新人として頭を下げる日々は、プロ入りした頃の気持ちを思い出させる。野球で培った粘り強さは、意外なほど仕事でも武器になった。第二の人生は、ここから静かに積み上がっていく。" });
+      return opts;
+    }
+    function showRetireCeremony(reason, nextFn) {
+      var p = G.p;
+      var isMLBStage = G.phase === "mlb" && G.mlbLevel === "MLB";
+      var lastScene = p.type === "P" ? "最後の登板" : "最後の打席";
+      var cerHtml;
+      if (isMLBStage) {
+        cerHtml = '<div class="panel"><h2>🌸 引退セレモニー ― ' + esc(G.teamName) + '</h2><div class="story">' +
+          "<p>発表は突然だった。だが、当日のスタジアムは満員だった。" + p.age + "歳、元NPB戦力外選手がMLBの舞台で迎える、最後の試合。スタンドには日の丸を持ったファンの姿もあった。</p>" +
+          "<p>" + lastScene + "。名前がコールされると、味方ベンチも、相手チームの選手までもが拍手を送った。球場全体がスタンディングオベーションに包まれる。言葉の壁も、国境も、そこにはなかった。</p>" +
+          "<p>試合後、チームメイトから花束が贈られ、" + p.surname + "は胴上げされた。スタンドの一角では、遠く日本から駆けつけた家族が見守っていた。通訳越しのスピーチで、彼は笑いながら言った。「アメリカまで来て、本当に良かった」。</p>" +
+          "<p>戦力外通告から始まった野球人生の最終章は、世界の野球の中心で、温かく閉じられた。</p></div></div>";
+      } else {
+        cerHtml = '<div class="panel"><h2>🌸 引退セレモニー ― ' + esc(G.teamName || p.team.full) + '</h2><div class="story">' +
+          (reason === "kankoku"
+            ? "<p>球団の申し出を受け入れて迎えた、引退試合の日。球場は試合前から満員だった。ビジョンに「ありがとう」の文字。球団が功労者のために用意した最後の舞台に、これだけの人が集まった。</p>"
+            : "<p>球場は、試合前から満員だった。ビジョンに「ありがとう」の文字。かつて戦力外通告を受けた男の引退試合に、これだけの人が集まった。</p>") +
+          "<p>" + lastScene + "。名前がコールされると、スタンド全体から大きな拍手と歓声が湧いた。四球を選んでも、空振りしても――いや、結果なんて誰も気にしていなかった。この場所に立っていること自体が、今日の答えだった。</p>" +
+          "<p>試合後、監督とチームメイトから花束が贈呈され、" + p.surname + "はマウンド付近で胴上げされた。バックネット裏のスタンドでは、家族が見守っていた。あの戦力外の冬、一緒に泣いて、一緒に耐えた人たちだ。</p>" +
+          "<p>最後の挨拶で彼は言った。「戦力外になったあの日、野球を辞めなくてよかった。今日の景色が、その答えです」。スタンドの拍手は、しばらく鳴りやまなかった。</p></div></div>";
+      }
+      show(cerHtml, [{ label: "セレモニーを見届ける", cls: "primary", fn: nextFn }]);
+    }
+    function showRetirementCareerChoice() {
+      var p = G.p;
+      var years = p.proYears + countPostSeasons();
+      var opts = buildRetirementOptions();
+      var offered = opts.filter(function (o) { return o.eligible; }).length;
+      var html = '<div class="panel"><h2>引退後の進路 ― 第二の人生を選ぶ</h2><div class="story">' +
+        "<p>ユニフォームを脱ぐ日が来た。現役" + years + "年、戦力外" + G.releases + "回、支配下復帰" + G.comebacks + "回。" + (p.titles.length ? "獲得タイトルは" + esc(p.titles.join("、")) + "。" : "") + (G.meikyukai ? "<b>そして🏆名球会会員（" + esc(G.meikyukaiVia || "") + "）としての箔が、届くオファーの条件を最良に押し上げている。</b>" : "") + "その積み重ねが、次に進める道を決める。</p>" +
+        "<p>引退後の進路は、誰かが決めるものじゃない。現役時代と同じように、<b>自分で選ぶ</b>。届いたオファーは" + offered + "件。実績と注目度が足りなかった道には、今回は声がかからなかった。</p>" +
+        "<p>どの道を選ぶかで、この野球人生の締めくくり（エピローグと最終評価）は変わる。</p></div></div>";
+      var acts = opts.map(function (o) {
+        return {
+          label: o.label,
+          sub: o.sub,
+          cls: o.id === "coach_home" || o.id === "coach_other" ? "primary" : "",
+          disabled: !o.eligible,
+          fn: o.eligible ? function () { pickRetirementOption(o); } : function () { showRetirementCareerChoice(); }
+        };
+      });
+      show(html, acts, { kind: "call", name: "retireCareer" });
+    }
+    function pickRetirementOption(o) {
+      G.secondLife = { label: o.lifeLabel, desc: o.desc };
+      G.secondLifeChoice = o.id;
+      G.secondLifeRankBonus = o.rankBonus;
+      G._careerChoiceDone = true;
+      var reason = G.pendingRetireReason || "choice";
+      retire(reason);
+    }
+
     function secondLife() {
       var p = G.p;
       // 最後に所属したチーム（NPB／海外／独立）を seasons の後ろから拾う
@@ -2496,18 +3275,39 @@
     }
 
     function retire(reason) {
+      // 引退後の進路選択（岐路）を必ず挟んでから、従来の引退処理（新聞・エンディング）へ進む。
+      // 花道・引退勧告の場合はセレモニーが先に来て、その後に進路選択が続く（両立）。
+      if (!G._careerChoiceDone) {
+        G.pendingRetireReason = reason;
+        if ((reason === "hanamichi" || reason === "kankoku") && !G._ceremonyShown) {
+          G._ceremonyShown = true;
+          showRetireCeremony(reason, function () { showRetirementCareerChoice(); });
+          return;
+        }
+        showRetirementCareerChoice();
+        return;
+      }
+      finalizeRetire(reason);
+    }
+    function finalizeRetire(reason) {
       var p = G.p;
       G.retired = true;
       G.endType = reason;
       var isMLBStage = G.phase === "mlb" && G.mlbLevel === "MLB";
       G.endReason = reason === "hanamichi" ? (isMLBStage ? "MLBでの活躍を経て、花道引退" : "NPBでの活躍を経て、花道引退") : reason === "kankoku" ? (G.teamName || p.team.full) + "からの引退勧告を受け入れ、花道引退" : reason === "money" ? "貯金が尽き、生活が立ち行かなくなったため" : reason === "age40" ? "NPB支配下契約がないまま" + p.age + "歳で現役引退（40歳の壁）" : reason === "mlbage" ? (G.mlbReached ? "MLBで年齢の限界を迎え、現役引退" : "マイナーリーグで年齢の限界を迎え、現役引退") : reason === "release" ? G.releases + "度目の戦力外を受けて" : "自ら決断して";
-      var life = secondLife();
+      ensureCareerState();
+      refreshMeikyukaiStatus(); // 引退時点でも名球会資格を最終確認する（到達シーズンのオフに未報道だった場合もここで拾う）
+      var life = G.secondLife || secondLife(); // 進路選択で選ばれた道を優先（未選択の場合のみ従来の抽選）
       G.secondLife = life;
       var paperBody = [
         p.name + "選手（" + p.age + "）が" + dateStr() + "、現役引退を表明した。",
         p.team.full + "でプロ生活を始め、" + totalsText(p) + "。" + (p.titles.length ? "獲得タイトルは" + p.titles.join("、") + "。" : "タイトルとは無縁だったが、") + "戦力外通告を" + G.releases + "回受けながら" + (G.comebacks ? "支配下復帰を" + G.comebacks + "回果たし、" : "") + "最後まで現役にこだわり続けた。",
         "引退後は" + life.label + "としての道を歩むことが決まっている。"
       ];
+      if (G.meikyukai) {
+        G.meikyukaiAnnounced = true;
+        paperBody.splice(2, 0, "🏆 名球会入り ― " + p.surname + "は" + (G.meikyukaiVia || "") + "で名球会への入会を果たした。引退セレモニーの場では、名球会のブレザーが授与された。紺のブレザーに袖を通した" + p.surname + "は、スタンドの拍手に何度も頭を下げた。戦力外通告を受けた男が、球界最高峰の殿堂に名を刻んだ瞬間だった。名球会会員としての箔は、引退後の進路でも最良の条件を引き寄せた。");
+      }
       if (reason === "age40") paperBody.splice(1, 0, p.age + "歳となった今、NPBの支配下契約が手元にない。40歳を超えて現役を続ける資格は支配下契約だけで、育成でも、独立リーグでも、海外でもなかった。その資格を失った" + p.surname + "の長い挑戦は、年齢の壁の前で幕を閉じた。");
       var mlbWarm = reason === "mlbage" && !!G.mlbReached; // 「MLBの舞台」の温かい扱いは、実際にメジャーへ到達した選手だけ（マイナー止まりは実績・タイトルがあっても対象外）
       if (reason === "mlbage") {
@@ -2564,8 +3364,6 @@
             "<p>試合後、監督とチームメイトから花束が贈呈され、" + p.surname + "はマウンド付近で胴上げされた。バックネット裏のスタンドでは、家族が見守っていた。あの戦力外の冬、一緒に泣いて、一緒に耐えた人たちだ。</p>" +
             "<p>最後の挨拶で彼は言った。「戦力外になったあの日、野球を辞めなくてよかった。今日の景色が、その答えです」。スタンドの拍手は、しばらく鳴りやまなかった。</p></div></div>";
         }
-        show(cerHtml, [{ label: "セレモニーを見届ける", cls: "primary", fn: proceedToPaper }]);
-        return;
       }
       proceedToPaper();
     }
@@ -2581,8 +3379,10 @@
       score += clamp((p.age - 30) * 1.2, 0, 10);
       score += clamp(p.record * 0.12, 0, 12);
       if (G.mlbReached) score += 30; // MLB到達は最大級の加点
+      if (G.meikyukai) score += 25; // 名球会入りは球界最高峰の到達点として大きく加点
       if (G.endType === "hanamichi" || G.endType === "kankoku") score += 6; // 花道引退ボーナス（引退勧告を受け入れた場合も花道系として同等に扱う）
-      if (G.secondLife && /コーチ・指導者|解説者/.test(G.secondLife.label)) score += 8;
+      if (typeof G.secondLifeRankBonus === "number") score += G.secondLifeRankBonus; // 引退後に自分で選んだ進路が最終評価に反映される
+      else if (G.secondLife && /コーチ・指導者|解説者/.test(G.secondLife.label)) score += 8;
       if (score >= 84) return "S";
       if (score >= 60) return "A";
       if (score >= 40) return "B";
@@ -2591,6 +3391,7 @@
     }
     function endingFrequency() {
       // 実データ（NPB進路調査2025・対象169人）に基づく頻度表示
+      if (G.meikyukai) return { n: 1000, txt: "戦力外通告を経験した選手が名球会入りした例は、現実でもほぼ前例がない" };
       if (G.mlbReached) return { n: 1000, txt: "NPBで戦力外通告を受けた選手がMLBのグラウンドに立った例は、ほぼ前例がない" };
       if (G.npbReturnBest === "shihai") return { n: 17, txt: "支配下で現役続行できたのは169人中10人（5.9%）" };
       if (G.npbReturnBest === "ikusei") return { n: 4, txt: "育成契約でNPBに残れたのは169人中48人（28.4%）。ただし支配下までは届かなかった" };
@@ -2664,8 +3465,10 @@
       else if (G.phaseHistoryOv) outcome = "海外挑戦の舞台までたどり着いた";
       else if (G.phaseHistoryInd) outcome = "独立リーグで最後まで現役を貫いた";
       else outcome = "NPB復帰はならなかった。それでも最後まで現役を貫いた";
+      if (G.meikyukai) outcome = "戦力外から、まさかの名球会入り！🏆";
       var extra = null;
-      if (G.endType === "hanamichi") extra = "🌸 花道引退 ― 引退セレモニーで、満員の拍手に送られて引退";
+      if (G.meikyukai) extra = "🏆 名球会入り（" + (G.meikyukaiVia || "") + "）";
+      else if (G.endType === "hanamichi") extra = "🌸 花道引退 ― 引退セレモニーで、満員の拍手に送られて引退";
       else if (G.endType === "kankoku") extra = "🌸 球団からの引退勧告を受け入れ、引退試合で花道引退";
       else if (G.endType === "mlbage") extra = G.mlbReached ? "MLBの舞台で、年齢の限界まで戦い抜いて引退" : "マイナーリーグで、年齢の限界まで戦い抜いて引退";
       var lifeShort = shareLifeLabel(life.label);
@@ -2757,16 +3560,19 @@
       else endTypeLabel = "エンディング：現役引退";
       var html = '<div class="panel" style="text-align:center"><h2 class="mincho">現役生活、お疲れさまでした</h2>' +
         '<div style="font-weight:800;font-size:17px;margin:4px 0 2px">' + esc(endTypeLabel) + '</div>' +
+        (G.meikyukai ? '<div style="font-weight:900;font-size:19px;color:var(--gold);margin:6px 0">🏆 名球会入り（' + esc(G.meikyukaiVia || "") + '）</div><p class="story" style="text-align:left">名球会の入会セレモニーでは、ブレザーが授与された。戦力外通告から這い上がり、日米通算で球界最高峰の到達点に届いた野球人生だった。</p>' : '') +
         '<div class="rank-badge rank-' + rank + '">' + rank + '</div>' +
         '<div class="freq">この結末は <b>約' + freq.n + '人に1人</b> の野球人生</div>' +
-        '<p class="muted" style="text-align:center">' + esc(freq.txt) + '（NPB公式・進路調査2025）</p></div>';
+        '<p class="muted" style="text-align:center">' + esc(freq.txt) + (G.meikyukai ? "" : '（NPB公式・進路調査2025）') + '</p></div>';
       html += '<div class="panel"><h2>' + esc(p.name) + ' の全記録</h2>' +
         '<div class="end-grid">' +
         '<div class="cell"><div class="n">' + (p.proYears + countPostSeasons()) + '年</div><div class="l">現役生活（引退時' + p.age + '歳）</div></div>' +
         '<div class="cell"><div class="n">' + G.releases + '回</div><div class="l">戦力外通告</div></div>' +
         '<div class="cell"><div class="n">' + G.comebacks + '回</div><div class="l">支配下復帰</div></div>' +
         '<div class="cell"><div class="n">' + fmt(Math.max(0, p.savings)) + '万円</div><div class="l">引退時の貯金</div></div></div>' +
-        '<dl class="kv"><dt>通算成績</dt><dd>' + esc(totalsText(p)) + '</dd>' +
+        '<dl class="kv"><dt>通算成績（全所属）</dt><dd>' + esc(totalsDetailText(careerTotalsAll(p), p.type)) + '</dd>' +
+        "<dt>日米通算（名球会対象）</dt><dd>" + esc(totalsDetailText(careerTotalsEligible(p), p.type)) + "</dd>" +
+        "<dt>名球会</dt><dd>" + (G.meikyukai ? "<b>🏆 入会（" + esc(G.meikyukaiVia || "") + (G.meikyukaiYear ? "／" + G.meikyukaiYear + "年" : "") + "）</b>" : "未入会（" + esc(meikyukaiStatusText(p).replace(/^名球会まで：/, "")) + ")") + "</dd>" +
         "<dt>獲得タイトル</dt><dd>" + (p.titles.length ? esc(p.titles.join("、")) : "なし") + "</dd>" +
         "<dt>主な節目</dt><dd>" + (G.milestones.length ? esc(G.milestones.join("／")) : "NPB復帰はならなかった") + "</dd>" +
         "<dt>引退の経緯</dt><dd>" + esc(G.endReason) + "</dd>" +
@@ -2806,19 +3612,27 @@
       "四国アイランドリーグplus": "四国IL",
       "ルートインBCリーグ": "BCリーグ",
       "九州アジアリーグ": "九州アジア",
-      "日本海リーグ": "日本海"
+      "日本海リーグ": "日本海",
+      "関西独立リーグ": "関西独立",
+      "北海道フロンティアリーグ": "北海道FL"
     };
     var OV_LEAGUE_SHORT = {
       "CPBL（中華職業棒球大聯盟）": "CPBL",
       "KBOリーグ": "KBO",
       "LMB（リーガ・メヒカーナ）": "LMB",
       "米独立リーグ（アトランティックリーグ）": "米独立",
+      "フロンティアリーグ": "フロンティア",
       "ABL（オーストラリアン・ベースボールリーグ）": "ABL",
       "イタリア・セリエA": "セリエA",
       "ホーフトクラッセ": "ホーフトクラッセ",
       "CBL（中国野球リーグ）": "CBL",
       "ラオス・ベースボールリーグ": "ラオスリーグ",
-      "タイ・ベースボールリーグ": "タイリーグ"
+      "タイ・ベースボールリーグ": "タイリーグ",
+      "フィリピン・ベースボールリーグ": "フィリピンリーグ",
+      "ベトナム・ベースボールリーグ": "ベトナムリーグ",
+      "LIDOM（ドミニカ・ウィンターリーグ）": "LIDOM",
+      "LBPRC（プエルトリコ・ウィンターリーグ）": "LBPRC",
+      "LMP（メキシコ太平洋リーグ）": "LMP"
     };
     function indLeagueShort(leagueName) { return IND_LEAGUE_SHORT[leagueName] || leagueName || "独立リーグ"; }
     function overseasLeagueShort(ov) {
@@ -2972,6 +3786,7 @@
     }
     function buildHistoryRecord(p, rank, life) {
       var t = totalsOf(p.seasons, p.type);
+      var te = careerTotalsEligible(p);
       return {
         id: "r" + Date.now() + Math.floor(Math.random() * 100000),
         date: new Date().toLocaleDateString("ja-JP"),
@@ -2979,24 +3794,29 @@
         age: p.age, years: p.proYears + countPostSeasons(),
         path: careerPathText(p),
         totals: totalsText(p),
+        totalsDetail: totalsDetailText(t, p.type),
+        totalsEligible: totalsDetailText(te, p.type),
+        meikyukai: !!G.meikyukai, meikyukaiVia: G.meikyukaiVia || "", meikyukaiYear: G.meikyukaiYear || null,
+        milestoneLog: (G.milestoneLog || []).slice(),
         titles: p.titles.slice(),
         releases: G.releases, comebacks: G.comebacks,
         rank: rank, secondLife: life.label, endReason: G.endReason, endType: G.endType || null,
         retireOffer: (G.retireOfferLog || []).map(function (o) { return { team: o.team, year: o.year, result: o.result }; }),
         savings: Math.max(0, Math.round(p.savings)), peakSalary: p.peakSalary,
         record: Math.round(p.record), fame: Math.round(p.fame),
-        g: t.g, era: t.era, avg: t.avg, hr: t.hr
+        g: t.g, era: t.era, avg: t.avg, hr: t.hr, h: t.h, rbi: t.rbi, w: t.w, sv: t.sv
       };
     }
     function histItemHtml(r) {
       var on = compareIds.indexOf(r.id) >= 0;
       return '<div class="panel"><div style="display:flex;gap:12px;align-items:center">' +
         '<span class="rank-chip rank-' + r.rank + '">' + r.rank + "</span>" +
-        '<div><div class="mincho" style="font-weight:900;font-size:18px">' + esc(r.name) + (r.endType === "hanamichi" || r.endType === "kankoku" ? " 🌸" : "") + "</div>" +
-        '<div class="muted">' + esc(r.pos) + "／引退時" + r.age + "歳／現役" + r.years + "年" + (r.date ? "／" + esc(r.date) + "引退" : "") + "</div></div></div>" +
+        '<div><div class="mincho" style="font-weight:900;font-size:18px">' + esc(r.name) + (r.meikyukai ? " 🏆" : "") + (r.endType === "hanamichi" || r.endType === "kankoku" ? " 🌸" : "") + "</div>" +
+        '<div class="muted">' + esc(r.pos) + "／引退時" + r.age + "歳／現役" + r.years + "年" + (r.date ? "／" + esc(r.date) + "引退" : "") + (r.meikyukai ? "／🏆名球会会員" : "") + "</div></div></div>" +
         '<dl class="kv" style="margin-top:10px">' +
         "<dt>所属経歴</dt><dd>" + esc(r.path) + "</dd>" +
-        "<dt>通算成績</dt><dd>" + esc(r.totals) + "</dd>" +
+        "<dt>通算成績</dt><dd>" + esc(r.totalsDetail || r.totals) + "</dd>" +
+        (r.totalsEligible ? "<dt>日米通算</dt><dd>" + esc(r.totalsEligible) + (r.meikyukai ? "（🏆名球会入り：" + esc(r.meikyukaiVia || "") + "）" : "") + "</dd>" : "") +
         "<dt>獲得タイトル</dt><dd>" + (r.titles && r.titles.length ? esc(r.titles.join("、")) : "なし") + "</dd>" +
         "<dt>戦力外／復帰</dt><dd>戦力外 " + r.releases + "回／支配下復帰 " + r.comebacks + "回</dd>" +
         (r.retireOffer && r.retireOffer.length ? "<dt>引退勧告</dt><dd>" + r.retireOffer.map(function (o) { return o.year + "年 " + esc(teamShortOf(o.team)) + "から勧告を受け、" + (o.result === "accepted" ? "受け入れた" : "断って現役続行"); }).join("／") + "</dd>" : "") +
@@ -3024,7 +3844,9 @@
         ["引退時年齢", a.age + "歳", b.age + "歳"],
         ["現役年数", a.years + "年", b.years + "年"],
         ["所属経歴", a.path, b.path],
-        ["通算成績", a.totals, b.totals],
+        ["通算成績", a.totalsDetail || a.totals, b.totalsDetail || b.totals],
+        ["日米通算", a.totalsEligible || "―", b.totalsEligible || "―"],
+        ["名球会", a.meikyukai ? "🏆 入会（" + (a.meikyukaiVia || "") + "）" : "未入会", b.meikyukai ? "🏆 入会（" + (b.meikyukaiVia || "") + "）" : "未入会"],
         ["獲得タイトル", titlesOf(a), titlesOf(b)],
         ["戦力外通告", a.releases + "回", b.releases + "回"],
         ["支配下復帰", a.comebacks + "回", b.comebacks + "回"],
@@ -3127,6 +3949,17 @@
       if (!data) { startScreen(); return; }
       G = data.G;
       seasonCtx = data.seasonCtx || null;
+      ensureCareerState(); // 旧セーブ互換：通算・節目報告済み・名球会資格をシーズン記録から再構成する
+      // 階層化前のマイナー在籍セーブ互換：phase が mlb でレベル未保存なら、AAA相当として読み込む
+      // （旧仕様のマイナーは一段のみで、現在のAAAに相当する位置づけだった）
+      if (G.phase === "mlb" && !G.mlbLevel) {
+        var wasMLBStage = !!(G.envLabel && G.envLabel.indexOf("MLB（") === 0);
+        G.mlbLevel = wasMLBStage ? "MLB" : "AAA";
+        if (!wasMLBStage) {
+          G.envLabel = "マイナーリーグ（" + G.teamName + "傘下AAA）";
+          if (!G.contractSalary) G.contractSalary = minorSalaryFor("AAA");
+        }
+      }
       // 保存時に複製された球団・海外リーグの参照を、本体データへ戻す
       if (G.p && G.p.team && G.p.team.full) {
         var t = TEAMS.filter(function (x) { return x.full === G.p.team.full; })[0];
@@ -3141,10 +3974,15 @@
         if (sc.name === "intro") { showPlayerCardIntro(); return; }
         if (sc.name === "offseason") { offseason(); return; }
         if (sc.name === "doOverseas") { doOverseas(); return; }
+        if (sc.name === "winterResult") { renderWinterResult(); return; }
         if (sc.name === "confirmRetire") { confirmRetire(); return; }
         if (sc.name === "retireOffer") { showRetireOffer(); return; }
+        if (sc.name === "faDecision") { renderFaChoice(); return; }
+        if (sc.name === "faZeroRescue") { showFaZeroRescue(); return; }
+        if (sc.name === "retireCareer") { showRetirementCareerChoice(); return; }
         offseason(); return;
       }
+      if (sc.kind === "faOffers") { showFaOffers(); return; }
       if (sc.kind === "seasonIntro") { resumeSeasonIntro(); return; }
       if (sc.kind === "seasonEvent") { runSeasonEvents(sc.step || 0); return; }
       if (sc.kind === "afterEvent") {
