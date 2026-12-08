@@ -706,6 +706,7 @@
         milestoneDefsFor(G.p.type).forEach(function (d) { if ((cur[d.stat] || 0) >= d.threshold) map[milestoneKey(d)] = true; });
         G.reportedMilestones = map;
       }
+      ensureFaState();
       if (typeof G.meikyukai !== "boolean") G.meikyukai = false;
       if (typeof G.meikyukaiAnnounced !== "boolean") G.meikyukaiAnnounced = false;
       if (G.meikyukaiYear === undefined) G.meikyukaiYear = null;
@@ -821,6 +822,7 @@
         retireOfferLog: [], // 引退勧告の履歴 {team, year, result: "accepted"|"declined"}（記録・アーカイブ用）
         envPerfMod: 0, offerScoutMul: 1,
         faAnnounced: p.seasons.filter(function (s) { return s.env === "NPB" || s.env === "npb"; }).length >= 8,
+        faLastExerciseCount: null, faTimesExercised: 0,
         faContractYearsLeft: 0, faOffers: null,
         pendingRetireReason: null, secondLifeChoice: null, secondLifeRankBonus: null,
         corpAttention: 1, corpCutAdd: 0,
@@ -993,14 +995,63 @@
        取得後は、NPB支配下でシーズンを生き残るたびにオフの岐路として
        「FA宣言／残留」を必ず提示する。宣言した場合は実績と能力の
        積み上げ（直近の成績・通算の実績・年齢）と各球団の同ポジションの
-       層の厚さからオファーが決まる（運だけにはしない）。 */
+       層の厚さからオファーが決まる（運だけにはしない）。
+       現実の国内FAと同様、一度FA宣言して権利を行使すると（移籍しても、
+       宣言した末に残留しても、オファーがなく残留交渉に至っても）権利は
+       消費され、再取得には行使時点から一軍で新たに4シーズンが必要になる。
+       宣言せず残留を選んだ場合は、権利は手元に残る。
+       行使履歴は G.faLastExerciseCount（行使時点の一軍シーズン累積）と
+       G.faTimesExercised（行使回数）で持つ。旧セーブにこの履歴が無い場合は
+       「行使履歴なし＝従来どおり累積8で取得済み」として扱う。 */
     var FA_REQUIRED_SEASONS = 8;
+    var FA_REACQUIRE_SEASONS = 4;
     function faSeasonsCountFor(p) {
       if (!p || !p.seasons) return 0;
       return p.seasons.filter(function (s) { return s.env === "NPB" || s.env === "npb"; }).length;
     }
     function faSeasonsCount() { return G && G.p ? faSeasonsCountFor(G.p) : 0; }
-    function faHasRight() { return faSeasonsCount() >= FA_REQUIRED_SEASONS; }
+    function ensureFaState() {
+      // 旧セーブ互換：行使履歴フィールドが無いセーブは「行使履歴なし」として初期化する。
+      // その場合 faLastExerciseCount は null のままなので、従来どおり累積8シーズンで取得済みになる
+      if (!G) return;
+      if (G.faLastExerciseCount === undefined) G.faLastExerciseCount = null;
+      if (typeof G.faTimesExercised !== "number" || !(G.faTimesExercised >= 0)) G.faTimesExercised = 0;
+      if (typeof G.faAnnounced !== "boolean") G.faAnnounced = faSeasonsCount() >= FA_REQUIRED_SEASONS;
+    }
+    function faRequiredCount() {
+      // 再取得の条件：初回は累積8シーズン、行使後は「行使時点の累積＋4シーズン」
+      if (G && typeof G.faLastExerciseCount === "number") return G.faLastExerciseCount + FA_REACQUIRE_SEASONS;
+      return FA_REQUIRED_SEASONS;
+    }
+    function faHasRight() {
+      if (!G || !G.p) return false;
+      ensureFaState();
+      return faSeasonsCount() >= faRequiredCount();
+    }
+    function faHasRightFor(p) {
+      if (G && p && p === G.p) return faHasRight();
+      return faSeasonsCountFor(p) >= FA_REQUIRED_SEASONS;
+    }
+    function faRemainingSeasons() { return Math.max(0, faRequiredCount() - faSeasonsCount()); }
+    function faHasExercised() { return !!(G && (typeof G.faLastExerciseCount === "number" || (G.faTimesExercised || 0) > 0)); }
+    function faStatusTextFor(p) {
+      var c = faSeasonsCountFor(p);
+      if (faHasRightFor(p)) return "取得済み（一軍" + c + "シーズン）";
+      if (G && p && p === G.p && faHasExercised()) return "再取得まであと" + faRemainingSeasons() + "シーズン（一軍" + c + "シーズン／FA行使済み）";
+      return "未取得（一軍" + c + "シーズン／あと" + Math.max(0, FA_REQUIRED_SEASONS - c) + "シーズン）";
+    }
+    function consumeFaRight() {
+      // FA宣言による権利の消費。宣言時点で呼ぶのが本線だが、旧セーブが
+      // 「宣言後のオファー画面」から復元された場合に備え、契約確定側でも
+      // 呼べるよう、権利を持っているときだけ消費する冪等な実装にする
+      if (!G || !G.p) return false;
+      ensureFaState();
+      if (!faHasRight()) return false;
+      G.faLastExerciseCount = faSeasonsCount();
+      G.faTimesExercised = (G.faTimesExercised || 0) + 1;
+      G.faAnnounced = false; // 次に権利を得たときは「再取得」として改めて報じる
+      return true;
+    }
     function faTeamDepth(teamFull, pos) {
       // 球団×ポジションの「層の厚さ」（25=手薄〜90=分厚い）。同じ組み合わせでは常に同じ値になるよう決定的に算出する
       var s = String(teamFull) + "|" + String(pos), h = 7;
@@ -1056,17 +1107,26 @@
       if (!G.faAnnounced) {
         G.faAnnounced = true;
         var p0 = G.p;
-        G.milestones.push(G.year + "年 FA権を取得（一軍" + faSeasonsCount() + "シーズン）");
+        var isReacquire = faHasExercised();
+        G.milestones.push(G.year + "年 FA権を" + (isReacquire ? "再取得" : "取得") + "（一軍" + faSeasonsCount() + "シーズン）");
         newspaper({
           date: dateStr(), good: true,
-          headline: p0.surname + "、FA権を取得！",
-          subhead: "一軍で" + faSeasonsCount() + "シーズン。国内移籍の権利を手にした",
-          body: [
+          headline: p0.surname + "、FA権を" + (isReacquire ? "再取得！" : "取得！"),
+          subhead: isReacquire
+            ? "前回の行使から一軍で" + FA_REACQUIRE_SEASONS + "シーズン。再び国内移籍の権利を手にした"
+            : "一軍で" + faSeasonsCount() + "シーズン。国内移籍の権利を手にした",
+          body: isReacquire ? [
+            p0.name + "選手（" + p0.age + "）が、FA権を再取得した。前回権利を行使してから、一軍で新たに" + FA_REACQUIRE_SEASONS + "シーズンを積み上げての再取得になる。",
+            "一度行使した権利は消費され、再び手にするには時間がかかる――それが国内FAの現実のルールだ。這い上がってきた男が、二度目の「自分の意思で移籍先を選べる」権利を手にしたことになる。宣言するかどうかは、本人の判断に委ねられる。",
+            "球団は慰留に全力を挙げる方針だが、他球団の動向次第では争奪戦になる可能性もある。"
+          ] : [
             p0.name + "選手（" + p0.age + "）が、今季で一軍シーズンの累積が" + faSeasonsCount() + "年に達し、国内フリーエージェント（FA）権を取得した。",
             "戦力外通告から這い上がってきた男が、今度は「自分の意思で移籍先を選べる」権利を手にしたことになる。宣言するかどうかは、本人の判断に委ねられる。",
             "球団は慰留に全力を挙げる方針だが、他球団の動向次第では争奪戦になる可能性もある。"
           ],
-          comment: "ここまで来るのに時間がかかりました。権利は手にしましたが、どう使うかは自分で決めます"
+          comment: isReacquire
+            ? "一度使った権利を、もう一度手にしました。どう使うかは自分で決めます"
+            : "ここまで来るのに時間がかかりました。権利は手にしましたが、どう使うかは自分で決めます"
         }, function () { renderFaChoice(); });
         return;
       }
@@ -1077,12 +1137,12 @@
       var teamShort = teamShortOf(G.teamName);
       var html = '<div class="panel"><h2>FA権 ― 宣言するか、残るか</h2><div class="story">' +
         "<p>一軍" + faSeasonsCount() + "シーズンを積み上げ、あなたは<b>FA権</b>を持っている。今季も" + esc(teamShort) + "で結果を残し、来季の契約を勝ち取った。ここで、選手としての意思を示す岐路が来た。</p>" +
-        "<p><b>FA宣言</b>をすれば、他球団からのオファーを比較して移籍先を自分で選べる。条件は今季までの実績と能力で決まる――人気選手には複数年・高年俸のオファーが集まるが、評価が低ければ、オファーが1件も届かないリスクもある（その場合は残留交渉などの救済は残されている）。</p>" +
-        "<p><b>宣言せず残留</b>を選べば、例年どおり" + esc(teamShort) + "と契約を更新する。安全だが、移籍のチャンスはまた来年まで持ち越しになる。</p>" +
+        "<p><b>FA宣言</b>をすれば、他球団からのオファーを比較して移籍先を自分で選べる。条件は今季までの実績と能力で決まる――人気選手には複数年・高年俸のオファーが集まるが、評価が低ければ、オファーが1件も届かないリスクもある（その場合は残留交渉などの救済は残されている）。ただし<b>宣言した時点で権利は消費され、結果が移籍でも残留でも、再取得には一軍で新たに" + FA_REACQUIRE_SEASONS + "シーズンが必要</b>になる。</p>" +
+        "<p><b>宣言せず残留</b>を選べば、例年どおり" + esc(teamShort) + "と契約を更新する。権利は手元に残るので安全だが、移籍のチャンスはまた来年まで持ち越しになる。</p>" +
         '<p class="muted">現在の年俸：' + money(G.contractSalary) + "／実力" + Math.round(p.ability) + "／実績" + Math.round(p.record) + "／今季の出来" + Math.round(G.lastPerf || 0) + "</p></div></div>";
       show(html, [
-        { label: "FA宣言する", sub: "他球団のオファーを募り、移籍先を自分で選ぶ。オファーゼロのリスクもある", cls: "primary", fn: doFaDeclare },
-        { label: "宣言せず残留する", sub: esc(teamShort) + "と通常の契約更新を行う", fn: doFaStay }
+        { label: "FA宣言する", sub: "他球団のオファーを募り、移籍先を自分で選ぶ。権利は消費され、再取得まで一軍" + FA_REACQUIRE_SEASONS + "シーズン。オファーゼロのリスクもある", cls: "primary", fn: doFaDeclare },
+        { label: "宣言せず残留する", sub: esc(teamShort) + "と通常の契約更新を行う（FA権は手元に残る）", fn: doFaStay }
       ], { kind: "call", name: "faDecision" });
     }
     function doFaStay() {
@@ -1102,6 +1162,7 @@
     }
     function doFaDeclare() {
       var p = G.p;
+      consumeFaRight(); // 宣言した時点で権利は消費される（移籍／残留／オファーなしのどの結果でも同じ）
       G.faOffers = generateFaOffers();
       G.milestones.push(G.year + "年 FA宣言");
       if (!G.faOffers.length) { showFaZeroRescue(); return; }
@@ -1135,6 +1196,7 @@
       if (!o) { showFaOffers(); return; }
       var oldTeamFull = G.teamName;
       var oldShort = teamShortOf(oldTeamFull);
+      consumeFaRight(); // 通常は宣言時点で消費済み。旧セーブのオファー画面復元時の保険として冪等に呼ぶ
       G.faOffers = null;
       G.contractSalary = o.salary; p.salary = o.salary;
       if (o.salary > (p.peakSalary || 0)) p.peakSalary = o.salary;
@@ -1145,7 +1207,8 @@
         G.milestones.push(G.year + "年 FA宣言の末、" + oldShort + "に残留（" + o.years + "年契約）");
         var htmlR = '<div class="panel"><h2>FA宣言の末、残留を決断</h2><div class="story">' +
           "<p>他球団のオファーと天秤にかけた末、選んだのは" + esc(oldTeamFull) + "への残留だった。年俸" + money(o.salary) + "、" + o.years + "年契約。球団の慰留が実を結んだ形だ。</p>" +
-          "<p>移籍はしなかった。だが「選んだ末の残留」は、「選べなかった残留」とは重みが違う。来季はこの決断にふさわしい結果が求められる。</p></div></div>";
+          "<p>移籍はしなかった。だが「選んだ末の残留」は、「選べなかった残留」とは重みが違う。来季はこの決断にふさわしい結果が求められる。</p>" +
+          "<p>なお、宣言したためFA権は消費された。再取得には、ここから一軍で新たに" + FA_REACQUIRE_SEASONS + "シーズンが必要になる。</p></div></div>";
         show(htmlR, continueOrRetireActions(), { kind: "continueOrRetire", html: htmlR });
         return;
       }
@@ -1165,6 +1228,7 @@
       }, function () {
         var htmlT = '<div class="panel"><h2>新天地 ― ' + esc(o.teamFull) + '</h2><div class="story">' +
           "<p>" + esc(o.teamFull) + "と" + o.years + "年契約を結んだ。年俸は" + money(o.salary) + "。" + (o.years >= 2 ? "複数年契約の期間中は、契約が保証される。" : "") + "</p>" +
+          "<p>FA権は消費された。再取得には、ここから一軍で新たに" + FA_REACQUIRE_SEASONS + "シーズンが必要になる。毎年のように球団を渡り歩くことはできない。</p>" +
           "<p>環境は変わる。だが、やることは同じだ。実力と実績で、序列を勝ち取る。</p></div></div>";
         show(htmlT, continueOrRetireActions(), { kind: "continueOrRetire", html: htmlT });
       });
@@ -1174,6 +1238,7 @@
       var teamShort = teamShortOf(G.teamName);
       var html = '<div class="panel"><h2>FA宣言 ― オファーは、届かなかった</h2><div class="story">' +
         "<p>宣言から公示期間が過ぎても、他球団からの正式オファーは1件も届かなかった。そして" + esc(teamShort) + "も、宣言した選手への慰留オファーは見送ったという。市場の評価は、今季までの実績と年齢の現実を映していた。</p>" +
+        "<p>宣言したため、FA権はすでに消費されている。再取得には一軍で新たに" + FA_REACQUIRE_SEASONS + "シーズンが必要だ。</p>" +
         "<p>だが、野球人生がここで終わるわけではない。道はまだ残されている。</p></div></div>";
       show(html, [
         { label: teamShort + "に頭を下げ、残留交渉をする", sub: "球団の温情で、年俸ダウンを受け入れて残留する（1年契約）", cls: "primary", fn: faRescueStay },
@@ -1182,6 +1247,7 @@
       ], { kind: "call", name: "faZeroRescue" });
     }
     function faRescueStay() {
+      consumeFaRight(); // 通常は宣言時点で消費済み。旧セーブ復元時の保険
       var p = G.p;
       var newSal = Math.round(clamp(G.contractSalary * 0.75, 440, G.contractSalary) / 10) * 10;
       G.contractSalary = newSal; p.salary = newSal;
@@ -1192,17 +1258,19 @@
       G.milestones.push(G.year + "年 FA宣言もオファーなく、" + teamShortOf(G.teamName) + "に残留交渉で残留");
       var html = '<div class="panel"><h2>残留交渉 ― 頭を下げて、残った</h2><div class="story">' +
         "<p>球団事務所で頭を下げた。「もう一度、このチームでプレーさせてください」。球団はベテランの意地を買って、年俸" + money(newSal) + "へのダウンを条件に、1年契約を提示してきた。</p>" +
-        "<p>屈辱はある。だが、ユニフォームを着続けられる。来季、数字で見返すしかない。</p></div></div>";
+        "<p>屈辱はある。だが、ユニフォームを着続けられる。来季、数字で見返すしかない。FA権は消費済みで、再取得には一軍で新たに" + FA_REACQUIRE_SEASONS + "シーズンが必要だ。</p></div></div>";
       show(html, continueOrRetireActions(), { kind: "continueOrRetire", html: html });
     }
     function faRescueLeave() {
+      consumeFaRight(); // 通常は宣言時点で消費済み。旧セーブ復元時の保険
       var p = G.p;
       G.excludeTeam = G.teamName || p.team.full; // FA宣言した元の球団は、このオフの他球団経路から外れる
       G.faOffers = null;
       G.phase = "released"; G.envLabel = "自由契約"; G.teamName = null;
       p.age++;
       var html = '<div class="panel"><h2>新天地は、自分で探す</h2><div class="story">' +
-        "<p>FA市場では実らなかった。それでも現役への意欲は消えていない。独立リーグ、海外、社会人――プレーできる場所を、もう一度自分の足で探す冬が始まる。</p></div></div>";
+        "<p>FA市場では実らなかった。それでも現役への意欲は消えていない。独立リーグ、海外、社会人――プレーできる場所を、もう一度自分の足で探す冬が始まる。</p>" +
+        "<p>FA権は消費済みだ。NPBの一軍に戻っても、再取得にはそこから一軍で新たに" + FA_REACQUIRE_SEASONS + "シーズンが必要になる。</p></div></div>";
       show(html, [
         { label: "オフの進路選択へ", cls: "primary", fn: function () { offseason(); } },
         { label: "現役を引退する", cls: "red", fn: confirmRetire }
@@ -1224,7 +1292,7 @@
       var badgeCls = (G.phase === "released") ? "badge hot" : "badge";
       var faBadge = faHasRight()
         ? '<span class="badge">FA権取得済み（一軍' + faSeasonsCount() + 'シーズン）</span>'
-        : (faSeasonsCount() > 0 ? '<span class="meta">一軍' + faSeasonsCount() + 'シーズン（FAまであと' + (FA_REQUIRED_SEASONS - faSeasonsCount()) + 'シーズン）</span>' : '');
+        : (faSeasonsCount() > 0 ? '<span class="meta">一軍' + faSeasonsCount() + 'シーズン（' + (faHasExercised() ? 'FA再取得まであと' + faRemainingSeasons() + 'シーズン' : 'FAまであと' + faRemainingSeasons() + 'シーズン') + '）</span>' : '');
       if (G.meikyukai) faBadge += '<span class="badge" style="border-color:var(--gold);color:var(--gold)">🏆 名球会会員</span>';
       sbEl.innerHTML =
         '<div class="who"><span class="nm">' + esc(p.name) + '</span>' +
@@ -1340,7 +1408,7 @@
         "<dt>家族・生活</dt><dd>" + esc(p.family ? p.family.label : "独身／一人暮らし") + "</dd>" +
         "<dt>通算成績</dt><dd>" + esc(totalsText(p)) + "</dd>" +
         "<dt>年俸</dt><dd>最高 " + money(p.peakSalary) + " → 今季 " + money(p.salary) + "</dd>" +
-        "<dt>FA権</dt><dd>" + (faSeasonsCountFor(p) >= FA_REQUIRED_SEASONS ? "取得済み（一軍" + faSeasonsCountFor(p) + "シーズン）" : "未取得（一軍" + faSeasonsCountFor(p) + "シーズン／あと" + (FA_REQUIRED_SEASONS - faSeasonsCountFor(p)) + "シーズン）") + "</dd>" +
+        "<dt>FA権</dt><dd>" + faStatusTextFor(p) + "</dd>" +
         "<dt>プロ通算収入</dt><dd>推定 " + money(p.careerEarn) + "／現在の貯金 " + money(p.savings) + "</dd>" +
         "</dl>";
       html += '<div class="titles-box"><div class="lb">獲得タイトル</div><div class="tt">' + (p.titles.length ? esc(p.titles.join("、")) : "なし") + "</div></div>";
@@ -1364,7 +1432,7 @@
         '<div style="font-size:13px">球団事務所に呼び出された日から、第二の野球人生が始まる。</div>' +
         "</div></div>" +
         '<div class="title-lead"><p>毎年、NPBでは<b>約170人</b>の選手が戦力外通告や引退で球界を去る（NPB進路調査・2025年対象169人）。そのうち支配下で現役を続けられたのは<b>わずか10人（5.9%）</b>。最大の受け皿は育成契約（28.4%）で、合同トライアウトの合格率は<b>3〜8%</b>しかない。</p>' +
-        "<p>あなたは今、その通告を受けたばかりの選手になる。選手は完全ランダム生成。育成契約、独立リーグ、海外挑戦、社会人野球――どの道を選んでも、人生は選択の連続だ。海外の行き先や、独立・社会人の所属チームはオファーの中から自分で選べる。実力と実績があれば、MLB挑戦という大博打の扉も開く。這い上がれるかは、実力と、判断と、少しの運にかかっている。一軍で8シーズンを積み上げればFA権を取得し、オフに宣言して移籍先を自分で選ぶこともできる。通算記録は所属先をまたいで積み上がり、500安打・100勝などの節目はニュースで報じられる。究極の到達点は名球会――日米通算（NPB＋MLB）で野手2000安打、投手200勝または250セーブに届けば、ブレザーを授与され、引退後の進路でも最良のオファーが届く。そして引退のときは、コーチ就任や解説者など、現役時代の実績に応じた進路を自分で選んで野球人生を締めくくる。なお、40歳を迎えた時点でNPB支配下に所属していなければ、その時点で現役生活は終わる（ただし、MLB＝メジャーに昇格して在籍している間だけはその限りではない。もっともメジャーにも45歳という天井があり、45歳のシーズンを終えれば年齢引退となる。マイナーリーグでは40歳の壁を越えられず、帰国して他の進路に移れば通常どおり適用される）。</p></div>" +
+        "<p>あなたは今、その通告を受けたばかりの選手になる。選手は完全ランダム生成。育成契約、独立リーグ、海外挑戦、社会人野球――どの道を選んでも、人生は選択の連続だ。海外の行き先や、独立・社会人の所属チームはオファーの中から自分で選べる。実力と実績があれば、MLB挑戦という大博打の扉も開く。這い上がれるかは、実力と、判断と、少しの運にかかっている。一軍で8シーズンを積み上げればFA権を取得し、オフに宣言して移籍先を自分で選ぶこともできる。ただし宣言して権利を行使すると権利は消費され、再取得には一軍で新たに4シーズンが必要になる（宣言せず残留すれば権利は残る）。通算記録は所属先をまたいで積み上がり、500安打・100勝などの節目はニュースで報じられる。究極の到達点は名球会――日米通算（NPB＋MLB）で野手2000安打、投手200勝または250セーブに届けば、ブレザーを授与され、引退後の進路でも最良のオファーが届く。そして引退のときは、コーチ就任や解説者など、現役時代の実績に応じた進路を自分で選んで野球人生を締めくくる。なお、40歳を迎えた時点でNPB支配下に所属していなければ、その時点で現役生活は終わる（ただし、MLB＝メジャーに昇格して在籍している間だけはその限りではない。もっともメジャーにも45歳という天井があり、45歳のシーズンを終えれば年齢引退となる。マイナーリーグでは40歳の壁を越えられず、帰国して他の進路に移れば通常どおり適用される）。</p></div>" +
         '<details class="src"><summary>難易度の根拠にした実データ</summary><ul>' +
         "<li>NPB公式「戦力外／現役引退選手の進路調査」（2025年・対象169人）：支配下続行5.9%、育成契約28.4%、独立リーグ4.7%、社会人野球10.7%、海外10.1%</li>" +
         "<li>12球団合同トライアウト：近年の参加者33〜59人、NPB契約1〜4人（合格率3〜8%、ほぼ全員が育成契約）／報道集計（Full-Count等）</li>" +
@@ -1373,7 +1441,7 @@
         "<li>NPBを去る選手の平均年齢は27.2歳・平均在籍6.8年（NPB進路調査2025）</li>" +
         "<li>年俸：日本プロ野球選手会の年俸調査（2024年）ではNPB平均は約4,700万円で、球団別平均には大きな差がある（ソフトバンクが最高水準、巨人・阪神が続き、日本ハム・広島・中日が低め）。支配下の最低年俸は440万円、育成は240万円。契約更新では成績から決まる目標年俸へ寄せ、減額は実際の減額制限（原則25%まで、1億円超は40%まで）の範囲に収めている</li>" +
         "<li>海外・MLBの年俸：MLB最低年俸は2025年で76万2,000ドル、マイナーリーグは週給制（2023年改定でA級580ドル／AA級680ドル／AAA級1,080ドル）。KBOの外国人選手は初年度の年俸上限が100万ドル、CPBLの外国人は月額2.5万〜4万ドル級が相場とされる</li>" +
-        "<li>FA権：現実の国内FAは一軍登録日数の累積で取得する（高校卒で8年が目安）。このゲームでは簡略化し、一軍（NPB支配下）でプレーしたシーズン数の累積が8に達した時点で取得とする。人的補償などの手続きもゲーム向けに簡略化している</li>" +
+        "<li>FA権：現実の国内FAは一軍登録日数の累積で取得する（高校卒で8年が目安）。このゲームでは簡略化し、一軍（NPB支配下）でプレーしたシーズン数の累積が8に達した時点で取得とする。一度FA宣言して権利を行使すると（移籍しても、宣言した末に残留しても、オファーがなく残留交渉に至った場合も）権利は消費され、再取得には行使時点から一軍で新たに4シーズンが必要になる。宣言せず残留した場合は権利は手元に残る。人的補償などの手続きもゲーム向けに簡略化している</li>" +
         "<li>名球会：入会条件は現実の基準に準拠し、野手は日米通算（NPB＋MLB）2000安打、投手は日米通算200勝または250セーブ。マイナー・海外・独立・社会人・育成での数字は含めない。全所属先を通じた通算記録の節目（500安打、100勝など）は、所属をまたいで積み上げて別途報じる</li>" +
         "</ul></details>";
       var titleActs = [];
@@ -2420,7 +2488,7 @@
           p.age++;
           var htmlGuar = '<div class="panel"><h2>複数年契約 ― 来季も契約は続く</h2><div class="story">' +
             "<p>" + esc(G.teamName) + "との複数年契約は、あと" + G.faContractYearsLeft + "年残っている。年俸は契約どおり" + money(G.contractSalary) + "。戦力外の心配なく、プレーに集中できる立場だ。</p>" +
-            "<p>保証された立場に甘えず、結果を出し続けろ。契約が切れる年に、またFAの岐路が来る。</p></div></div>";
+            "<p>保証された立場に甘えず、結果を出し続けろ。FA権は行使済みで、再取得まで一軍であと" + faRemainingSeasons() + "シーズン必要だ。</p></div></div>";
           show(htmlGuar, continueOrRetireActions(), { kind: "continueOrRetire", html: htmlGuar });
           return;
         }
