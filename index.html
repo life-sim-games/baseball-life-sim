@@ -3173,7 +3173,7 @@
       var html = '<div class="panel"><h2>引退を決断する</h2><div class="story">' +
         "<p>" + p.age + "歳。プロ入りから" + (p.proYears + countPostSeasons()) + "年。戦力外" + G.releases + "回、支配下復帰" + G.comebacks + "回。</p>" +
         (canH ? "<p style=\"font-weight:700;color:var(--red)\">あなたは今、「引退の花道」を選べる立場にいる。引退試合とセレモニーで、満員のスタンドの拍手に送られてユニフォームを脱ぐことができる。それだけの実績を、あなたは積み上げてきた。</p>" : "") +
-        "<p>ユニフォームを脱ぐ理由は人それぞれだ。第二の人生は、現役時代の実績（" + Math.round(p.record) + "）と注目度（" + Math.round(p.fame) + "）が大きく左右する。本当に、ここで終わりにしますか？</p></div></div>";
+        "<p>ユニフォームを脱ぐ理由は人それぞれだ。第二の人生は、現役時代の実績（" + Math.round(p.record) + "）と注目度（" + Math.round(p.fame) + "）、そして年齢（" + p.age + "歳）が左右する。本当に、ここで終わりにしますか？</p></div></div>";
       show(html, [
         canH
           ? { label: "引退の花道を選ぶ（引退セレモニー）", cls: "red", fn: function () { retire("hanamichi"); } }
@@ -3185,9 +3185,10 @@
     /* ---------------- 引退後の進路選択 ----------------
        引退が決まったら、第二の人生は自動で決めず、必ず岐路として選ばせる。
        提示されるオファー（コーチ就任など）は現役時代の実績・注目度・
-       キャリアの長さで変わり、選んだ進路がエピローグと最終評価（ランク）
-       の加点に反映される。花道引退・引退勧告の場合も、セレモニーの後に
-       この選択が続く。 */
+       キャリアの長さ・年齢で変わり、選んだ進路がエピローグと最終評価
+       （ランク）の加点に反映される。声がかからなかった進路には、実際に
+       足りなかった条件（実績／注目度／年数／年齢など）を理由として表示
+       する。花道引退・引退勧告の場合も、セレモニーの後にこの選択が続く。 */
     function lastCareerTeams() {
       var p = G.p;
       var lastNpbTeam = null, lastOverseasTeam = null, lastIndTeam = null, hadCorp = false;
@@ -3231,47 +3232,63 @@
       } else {
         opts.push({ id: "coach_none", eligible: false, rankBonus: 0,
           label: "コーチ就任オファー（NPB）",
-          sub: "今回はオファーが届かなかった（実績・タイトル・所属年数の積み上げが、もう一歩必要だった）",
+          sub: "今回はオファーが届かなかった（実績" + Math.round(p.record) + "・注目度" + Math.round(p.fame) + "・タイトル" + titles + "個。古巣の目安＝実績55／タイトル獲得／古巣在籍6年＋実績40、他球団の目安＝実績47＋注目度34の、どちらにも届かなかった）",
           lifeLabel: "", desc: "" });
       }
       // 解説者・評論家：注目度と実績で決まる（名球会会員は最良条件で確定）
       var commentatorOk = isMeikyukai || p.fame >= 42 || titles >= 1 || p.record >= 62;
       opts.push({ id: "commentator", eligible: commentatorOk, rankBonus: isMeikyukai ? 12 : 8,
         label: "解説者・評論家になる",
-        sub: commentatorOk ? (isMeikyukai ? "🏆 名球会会員として、全国ネットの解説に最良条件で迎えられた" : "注目度の高さが買われ、テレビ・配信の解説の仕事が舞い込んだ") : "解説のオファーはなかった（注目度・実績が、もう一歩必要だった）",
+        sub: commentatorOk ? (isMeikyukai ? "🏆 名球会会員として、全国ネットの解説に最良条件で迎えられた" : "注目度の高さが買われ、テレビ・配信の解説の仕事が舞い込んだ") : "解説のオファーはなかった（注目度" + Math.round(p.fame) + "／目安42、実績" + Math.round(p.record) + "／目安62、タイトルもなし。知名度と実績の、どちらも届かなかった）",
         lifeLabel: "野球解説者・評論家",
         desc: (isMeikyukai ? "名球会会員としての箔が、解説者としての格を押し上げた。" : "") + "野球解説者・評論家として、マイクの前に座る人生が始まった。戦力外の冬も、這い上がりの日々も、全部が解説の言葉に深みを与える。「あの経験があるから、この場面の選手の気持ちが分かる」。視聴者からの評判は上々だ。" });
       // スカウト：長いキャリアと目利き（名球会会員は当然に対象）
       var scoutOk = isMeikyukai || p.record >= 42 || years >= 11;
       opts.push({ id: "scout", eligible: scoutOk, rankBonus: 5,
         label: "スカウトになる（" + homeShort + "）",
-        sub: scoutOk ? teams.npb + "の編成部が、長年の経験と目利きを買ってくれた" : "スカウトの誘いはなかった（実績かキャリアの長さが、もう一歩必要だった）",
+        sub: scoutOk ? teams.npb + "の編成部が、長年の経験と目利きを買ってくれた" : "スカウトの誘いはなかった（実績" + Math.round(p.record) + "／目安42、現役" + years + "年／目安11年。実績とキャリアの長さが届かなかった）",
         lifeLabel: "球団スカウト（" + homeShort + "）",
         desc: teams.npb + "のスカウトに転身した。地方球場を回り、まだ無名の選手の可能性を見抜く仕事だ。「戦力外寸前の選手の、何が足りなくて何が光るか」――自分のキャリアそのものが、評価の物差しになっている。" });
-      // 独立リーグの指導者：独立経験があればその古巣から、なければ実績で
-      var indOk = !!teams.ind || p.record >= 30;
+      // 独立リーグの指導者：独立経験があればその古巣から、なければ実績で。
+      // ただし選手と一緒にグラウンドで動く若手中心のポストのため、年齢の目安（45歳）もある
+      var indBase = !!teams.ind || p.record >= 30;
+      var indAgeOk = p.age <= 45;
+      var indOk = indBase && indAgeOk;
+      var indSub;
+      if (indOk) {
+        indSub = teams.ind ? "現役時代にプレーした独立球団が、指導者として声をかけてくれた" : "独立リーグの球団が、NPB経験者を指導者に迎えたがっている";
+      } else if (!indAgeOk && !indBase) {
+        indSub = "声はかからなかった（" + p.age + "歳。独立リーグの指導者は若手中心で45歳が目安とされるうえ、独立でのプレー経験もなく、実績" + Math.round(p.record) + "／目安30も届かなかった）";
+      } else if (!indAgeOk) {
+        indSub = p.age + "歳がネックになった。独立リーグの指導者は選手と一緒にグラウンドで動く若手中心のポストで、45歳が目安とされる。実績ではなく、年齢の壁に阻まれた";
+      } else {
+        indSub = "声はかからなかった（独立リーグでのプレー経験がなく、実績" + Math.round(p.record) + "／目安30も届かなかった）";
+      }
       opts.push({ id: "ind_coach", eligible: indOk, rankBonus: 4,
         label: "独立リーグの指導者になる" + (teams.ind ? "（" + teams.ind + "）" : ""),
-        sub: teams.ind ? "現役時代にプレーした独立球団が、指導者として声をかけてくれた" : "独立リーグの球団が、NPB経験者を指導者に迎えたがっている",
+        sub: indSub,
         lifeLabel: teams.ind ? "独立リーグの指導者（" + teams.ind + "）" : "独立リーグの指導者",
         desc: "独立リーグの指導者に就任した。自分と同じように、もう一度NPBを目指して汗を流す若者たちと向き合う日々だ。月給数万円の現実も、観客数百人の球場の空気も知っている。だからこそ、伝えられる言葉がある。" });
-      // 社会人野球（経験者のみ）
+      // 社会人野球（経験者のみ）：社員として迎え入れる形のため、企業の採用年齢の目安（45歳）がある
       if (teams.hadCorp) {
-        opts.push({ id: "corp_coach", eligible: true, rankBonus: 5,
+        var corpOk = p.age <= 45;
+        opts.push({ id: "corp_coach", eligible: corpOk, rankBonus: corpOk ? 5 : 0,
           label: "社会人野球の社員兼コーチになる",
-          sub: "現役時代に所属した企業が、社員として迎え入れてくれた",
+          sub: corpOk ? "現役時代に所属した企業が、社員として迎え入れてくれた" : "現役時代に所属した企業に打診したが、社員採用の年齢目安（45歳）を超えているため、受け入れは見送られた（現在" + p.age + "歳）。実績の問題ではなく、年齢と採用制度の問題だった",
           lifeLabel: "社会人野球の社員選手兼コーチ",
           desc: "現役時代に所属した企業に社員として残り、社会人野球の選手兼コーチになった。安定した生活と、大好きな野球。その両方が手の中にある穏やかな日々だ。" });
       }
-      // 誰でも選べる進路
+      // 誰でも選べる進路（年齢不問）
       opts.push({ id: "academy", eligible: true, rankBonus: 3,
         label: "野球教室・アカデミーの指導者になる",
-        sub: "少年野球の指導者として、野球の楽しさを次の世代へ",
+        sub: "少年野球の指導者として、野球の楽しさを次の世代へ。年齢は問われない",
         lifeLabel: "野球教室・アカデミーの指導者",
         desc: "少年野球のアカデミーで指導者になった。週末のグラウンドには子どもたちの歓声が響く。プロの厳しさを知る男が教えるのは、まず野球を好きになること。「いつかこの中から、プロが出るかもな」。そんな夢を見るのも悪くない。" });
-      opts.push({ id: "company", eligible: true, rankBonus: 0,
+      // 一般企業：未経験での採用には年齢の目安（45歳）がある
+      var companyOk = p.age <= 45;
+      opts.push({ id: "company", eligible: companyOk, rankBonus: 0,
         label: "一般企業に就職する",
-        sub: "野球とは違う世界へ。スーツを着て、一からの再スタート",
+        sub: companyOk ? "野球とは違う世界へ。スーツを着て、一からの再スタート" : "未経験での一般企業への就職は、" + p.age + "歳では門戸がほぼ閉ざされていた（採用の目安は45歳まで）。実績や注目度の問題ではない。野球の経験を活かす道のほうが、現実的だった",
         lifeLabel: "一般企業に就職",
         desc: "スーツに袖を通し、一般企業へ就職した。新人として頭を下げる日々は、プロ入りした頃の気持ちを思い出させる。野球で培った粘り強さは、意外なほど仕事でも武器になった。第二の人生は、ここから静かに積み上がっていく。" });
       return opts;
@@ -3303,9 +3320,12 @@
       var years = p.proYears + countPostSeasons();
       var opts = buildRetirementOptions();
       var offered = opts.filter(function (o) { return o.eligible; }).length;
+      var missed = opts.length - offered;
       var html = '<div class="panel"><h2>引退後の進路 ― 第二の人生を選ぶ</h2><div class="story">' +
         "<p>ユニフォームを脱ぐ日が来た。現役" + years + "年、戦力外" + G.releases + "回、支配下復帰" + G.comebacks + "回。" + (p.titles.length ? "獲得タイトルは" + esc(p.titles.join("、")) + "。" : "") + (G.meikyukai ? "<b>そして🏆名球会会員（" + esc(G.meikyukaiVia || "") + "）としての箔が、届くオファーの条件を最良に押し上げている。</b>" : "") + "その積み重ねが、次に進める道を決める。</p>" +
-        "<p>引退後の進路は、誰かが決めるものじゃない。現役時代と同じように、<b>自分で選ぶ</b>。届いたオファーは" + offered + "件。実績と注目度が足りなかった道には、今回は声がかからなかった。</p>" +
+        "<p>引退後の進路は、誰かが決めるものじゃない。現役時代と同じように、<b>自分で選ぶ</b>。届いたオファーは" + offered + "件。" + (missed === 0
+          ? "条件のある進路も含め、<b>すべての道に声がかかった</b>。あとは、どの人生を選ぶかだけだ。"
+          : "声がかからなかった道には、それぞれ理由がある。各進路の下に、実際に足りなかった条件を示した。実績や注目度とは限らない――年齢の壁ということもある。") + "</p>" +
         "<p>どの道を選ぶかで、この野球人生の締めくくり（エピローグと最終評価）は変わる。</p></div></div>";
       var acts = opts.map(function (o) {
         return {
