@@ -2454,7 +2454,7 @@
       // 家族構成による生活費の調整（家族持ちは高め、実家暮らしは安め）
       var famAdj = 0, pf = G.p.family;
       if (pf) {
-        if (pf.status === "married") famAdj = 45 + (pf.kids || 0) * 20;
+        if (pf.status === "married") famAdj = 120 + (pf.kids || 0) * 60;
         else if (pf.status === "dating") famAdj = 10;
         else if (pf.living === "実家") famAdj = -45;
       }
